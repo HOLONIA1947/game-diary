@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<title>Hapoel Holon – Purple Calendar</title>
+<!-- GAME DIARY – Purple Calendar. Games data: games.json. Shown month: ?m=YYYY-MM, else games.json "show" ("auto" = this month). -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300&family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #130620; }
+  .cal { container-type: inline-size; font-family: 'Heebo', sans-serif; color: #fff;
+         background: linear-gradient(#130620 0%, #170a25 30%, #2a1731 65%, #261528 100%); overflow: hidden; }
+  .head { position: relative; aspect-ratio: 1800 / 948; background: #3a1d52 center top / cover no-repeat; }
+  .head::after { content: ""; position: absolute; inset: auto 0 0 0; height: 12%;
+                 background: linear-gradient(transparent, #130620); }
+  .month { position: absolute; left: 3.6cqw; bottom: 37.4%; margin: 0; font-family: 'Oswald', sans-serif;
+           font-weight: 300; font-size: 13.4cqw; line-height: .78; letter-spacing: -.1cqw; }
+  .days, .grid { direction: rtl; display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 1.55cqw 0 3.35cqw; }
+  .days { position: relative; margin-top: -4.6cqw; z-index: 1; }
+  .days div { text-align: center; font-weight: 300; font-size: 3.1cqw; line-height: 1; padding-bottom: .9cqw;
+              border-left: 1px solid rgba(255,255,255,.85); }
+  .days div:last-child { border-left: 0; }
+  .grid { border-top: 1px solid rgba(255,255,255,.9); }
+  .cell { position: relative; aspect-ratio: 5 / 4; border-left: 1px solid rgba(255,255,255,.85);
+          border-bottom: 1px solid rgba(255,255,255,.9); }
+  .cell:nth-child(7n) { border-left: 0; }
+  .num { position: absolute; left: 1.35cqw; top: .7cqw; font-weight: 300; font-size: 1.9cqw; direction: ltr; }
+  .cell.game .logo { position: absolute; right: .9cqw; top: .65cqw; width: 8.6cqw; height: 7.3cqw;
+                     object-fit: contain; object-position: center; }
+  .cell.game .lbl { position: absolute; left: 0; right: 0; bottom: .65cqw; text-align: center; font-weight: 400;
+                    font-size: 1.8cqw; line-height: 1.15; padding: 0 .3cqw; white-space: nowrap; }
+  .away { background: linear-gradient(90deg, #7826a4, #5f2d93); }
+  .home { background: linear-gradient(90deg, #e0ba25, #d8dd25); }
+  .home .lbl { color: #581468; }
+  .bcl  { background: linear-gradient(90deg, #37a6a8, #057482); }
+  .foot { display: flex; justify-content: space-between; align-items: center; direction: ltr;
+          padding: 3.2cqw 1.6cqw 3.4cqw 3.6cqw; }
+  .brand b { display: block; font-weight: 300; font-size: 2.9cqw; letter-spacing: 1.55cqw; }
+  .brand span { display: block; font-weight: 300; font-size: 2.6cqw; margin-top: .6cqw; }
+  .legend { direction: rtl; display: grid; gap: 1cqw; }
+  .legend div { display: flex; align-items: center; gap: 1cqw; font-weight: 300; font-size: 2.1cqw; }
+  .legend i { width: 2.1cqw; height: 2.1cqw; border: .12cqw solid #fff; }
+  .list { display: none; }
+
+  /* ---------- phone: list of games instead of the 7-column grid ---------- */
+  @container (max-width: 640px) {
+    .days, .grid, .legend { display: none; }
+    .list { display: grid; gap: 10px; padding: 18px 14px 6px; direction: rtl; }
+    .row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 64px; }
+    .row .when { width: 54px; text-align: center; line-height: 1.05; }
+    .row .when b { display: block; font-weight: 300; font-size: 30px; direction: ltr; }
+    .row .when span { font-size: 13px; font-weight: 300; }
+    .row img { width: 56px; height: 56px; object-fit: contain; }
+    .row .lbl { flex: 1; font-size: 19px; font-weight: 500; }
+    .home .when, .home .lbl { color: #581468; }
+    .empty { text-align: center; font-weight: 300; font-size: 18px; opacity: .8; padding: 10px; }
+    .foot { padding: 22px 16px 24px; }
+    .brand b { font-size: 16px; letter-spacing: 8px; } .brand span { font-size: 14px; margin-top: 4px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cal" id="cal">
+  <div class="head" id="head"><h1 class="month" id="month"></h1></div>
+  <div class="days" id="days"></div>
+  <div class="grid" id="grid"></div>
+  <div class="list" id="list"></div>
+  <div class="foot">
+    <div class="brand"><b>HOLONIA</b><span>SEASON 26-27</span></div>
+    <div class="legend">
+      <div><i style="background:#39a9aa"></i>משחק ליגת האלופות</div>
+      <div><i style="background:#e1c615"></i>משחק בית בהיכל הטוטו</div>
+      <div><i style="background:#b505bf"></i>משחק חוץ</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Header image and games live next to this file (GitHub Pages). */
+const HEADER_URL = "calendar-header.jpg";
+
+const W = "https://static.wixstatic.com/media/";
+const TEAMS = {
+  "maccabi-tel-aviv":  ["מכבי ת״א",        "ff046b_7fdd4b05e4c04d90927317fa491960db~mv2.png"],
+  "hapoel-tel-aviv":   ["הפועל ת״א",       "ff046b_ba2a3183f464493cab46d3be94dd9db8~mv2.png"],
+  "hapoel-jerusalem":  ["הפועל י-ם",       "ff046b_b5bd2e7e59a840e69bb733a5ec5f4279~mv2.png"],
+  "hapoel-beer-sheva": ["הפועל ב״ש",       "ff046b_abbdabb66d5c466eb739e665b8b0fcd3~mv2.png"],
+  "maccabi-ramat-gan": ["מכבי ר״ג",        "ff046b_e027580009d2480384196d9224f87afd~mv2.png"],
+  "ness-ziona":        ["עירוני נס ציונה", "ff046b_4445de6618e54304adf168671bd018f8~mv2.png"],
+  "kiryat-ata":        ["עירוני קרית אתא", "ff046b_226817052f5c4672909ceb3994864cfd~mv2.png"],
+  "hapoel-eilat":      ["הפועל אילת",      "ff046b_ac5cf5afb1c9441aab3dd6d1fba7d075~mv2.png"],
+  "rishon-lezion":     ["מכבי ראשל״צ",     "ff046b_fd5d886179c6412b80509e620e09efe6~mv2.png"],
+  "galil-elyon":       ["גליל עליון",      "ff046b_8c45c81a81234355ad1519fd05a4c8cf~mv2.png"],
+  "hapoel-haemek":     ["הפועל העמק",      "ff046b_244ba790004d421aa64348ff062c26fb~mv2.png"],
+  "maccabi-ashdod":    ["מכבי אשדוד",      "ff046b_6e2b84f74cdf41a094d30f07ef5ff4be~mv2.png"],
+  "bnei-herzliya":     ["בני הרצליה",      "ff046b_4d8ce263301940a0b678986989b7e04d~mv2.png"],
+  "elitzur-netanya":   ["אליצור נתניה",    "ff046b_1a2996e6f547496b93ac6dfdbe211f5d~mv2.png"],
+  "cholet":            ["שולה",            "ff046b_45867eb142864a8ebd345c7e6b7d41a0~mv2.png", "צרפת"],
+  "spartak-subotica":  ["ס.סובוטיצה",      "ff046b_c57b714bf5644b6e8fe9de5130850377~mv2.png", "סרביה"],
+  "rasta-vechta":      ["רסטה ואכטה",      "ff046b_89bd1af650154e8892fda6262bfec41c~mv2.png", "גרמניה"],
+};
+const DAYS = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+const TAG = { home: "(בית)", away: "(חוץ)" };
+
+function label(g) {
+  const t = TEAMS[g.team] || [g.team, ""];
+  return `${t[0]} ${g.kind === "bcl" ? (t[2] ? `(ב${t[2]})` : "") : TAG[g.kind]}`.trim();
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+function render(m) {
+  document.getElementById("head").style.backgroundImage = `url("${HEADER_URL}")`;
+  document.getElementById("month").textContent = MONTHS[m.month - 1];
+  document.getElementById("days").innerHTML = DAYS.map(d => `<div>${d}</div>`).join("");
+
+  const first = new Date(m.year, m.month - 1, 1).getDay();       // 0 = Sunday
+  const n = new Date(m.year, m.month, 0).getDate();
+  const byDay = Object.fromEntries(m.games.map(g => [g.day, g]));
+  const slots = Array(35).fill(null);
+  for (let d = 1; d <= n; d++) { let i = first + d - 1; if (i >= 35) i -= 35; slots[i] = d; }  // 6th week wraps to row 1
+
+  document.getElementById("grid").innerHTML = slots.map(d => {
+    const g = d && byDay[d];
+    if (!g) return `<div class="cell">${d ? `<span class="num">${d}</span>` : ""}</div>`;
+    const t = TEAMS[g.team] || [];
+    return `<div class="cell game ${g.kind}"><span class="num">${d}</span>` +
+           (t[1] ? `<img class="logo" src="${W + t[1]}" alt="">` : "") +
+           `<div class="lbl">${esc(label(g))}</div></div>`;
+  }).join("");
+
+  const games = [...m.games].sort((a, b) => a.day - b.day);
+  document.getElementById("list").innerHTML = games.length ? games.map(g => {
+    const t = TEAMS[g.team] || [];
+    const dow = DAYS[new Date(m.year, m.month - 1, g.day).getDay()];
+    return `<div class="row ${g.kind}"><div class="when"><b>${g.day}.${m.month}</b><span>יום ${dow}</span></div>` +
+           (t[1] ? `<img src="${W + t[1]}" alt="">` : "") + `<div class="lbl">${esc(label(g))}</div></div>`;
+  }).join("") : `<div class="empty">אין משחקים החודש</div>`;
+
+  fitLabels();
+}
+
+// shrink long team names so they stay on one line inside their tile
+function fitLabels() {
+  document.querySelectorAll(".cell .lbl").forEach(el => {
+    el.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && size > 6) el.style.fontSize = (size -= 0.5) + "px";
+  });
+}
+addEventListener("resize", fitLabels);
+document.fonts && document.fonts.ready.then(fitLabels);
+
+// later: a Velo page script can send {year, month, games} with postMessage to update the calendar from the CMS
+addEventListener("message", e => { if (e.data && Array.isArray(e.data.games)) render(e.data); });
+
+// pick the month: ?m=YYYY-MM, else games.json "show" ("auto" = this month, or the nearest month that has data)
+async function load() {
+  const data = await fetch("games.json?v=" + Date.now(), { cache: "no-store" }).then(r => r.json());
+  const keys = Object.keys(data.months).sort();
+  const now = new Date();
+  const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
+  let key = new URLSearchParams(location.search).get("m") || data.show || "auto";
+  if (key === "auto") key = keys.includes(today) ? today : (keys.find(k => k > today) || keys[keys.length - 1]);
+  const [year, month] = key.split("-").map(Number);
+  render({ year, month, games: data.months[key] || [] });
+}
+load();
+</script>
+</body>
+</html>

@@ -1,0 +1,19 @@
+{
+  "show": "auto",
+  "months": {
+    "2026-12": [
+      { "day": 5,  "team": "maccabi-ramat-gan", "kind": "away" },
+      { "day": 9,  "team": "spartak-subotica",  "kind": "bcl"  },
+      { "day": 14, "team": "kiryat-ata",        "kind": "away" },
+      { "day": 18, "team": "maccabi-ashdod",    "kind": "home" },
+      { "day": 23, "team": "cholet",            "kind": "bcl"  },
+      { "day": 28, "team": "bnei-herzliya",     "kind": "away" }
+    ],
+    "2027-01": [
+      { "day": 3,  "team": "ness-ziona",        "kind": "away" },
+      { "day": 10, "team": "hapoel-tel-aviv",   "kind": "home" },
+      { "day": 17, "team": "hapoel-beer-sheva", "kind": "home" },
+      { "day": 24, "team": "maccabi-ramat-gan", "kind": "home" }
+    ]
+  }
+}
