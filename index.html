@@ -122,7 +122,7 @@
     .nowhe { display: block; font-size: 16px; white-space: nowrap; }
     .step { font-size: 12.5px; gap: 6px; white-space: nowrap; }
     .step .ball { flex: 0 0 auto; width: 34px; height: 34px; }
-    .row .lbl { font-size: 18px; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
+    .row .lbl { font-size: 16px; line-height: 1.2; min-width: 0; overflow-wrap: break-word; word-break: break-word; }
     /* phone: small pill centred on the row's height, at its left end */
     .row { position: relative; }
     .row { min-width: 0; box-sizing: border-box; }
@@ -130,7 +130,7 @@
     .row .tbd { font-size: 9.5px; padding: 1px 6px 1px; left: 8px; top: 50%; transform: translateY(-50%); }
   }
   @container (max-width: 380px) {
-    .row { gap: 8px; } .row .lbl { font-size: 15.5px; } .row img { width: 46px; height: 46px; }
+    .row { gap: 8px; } .row .lbl { font-size: 14.5px; } .row img { width: 46px; height: 46px; }
     .row .when { flex-basis: 60px; } .row .when b { font-size: 23px; } }
 </style>
 </head>
