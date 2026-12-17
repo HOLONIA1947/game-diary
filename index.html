@@ -44,6 +44,38 @@
   .legend i { width: 2.1cqw; height: 2.1cqw; border: .12cqw solid #fff; }
   .list { display: none; }
 
+  /* ---------- month navigation banner ---------- */
+  .nav { position: relative; direction: rtl; display: flex; align-items: center; justify-content: space-between;
+         gap: 1.5cqw; padding: 1.3cqw 3cqw; background: linear-gradient(180deg, #1d0b30, #130620); }
+  .nav::after { content: ""; position: absolute; inset: auto 8% 0 8%; height: 1px;
+                background: linear-gradient(90deg, transparent, #f2e600 50%, transparent); opacity: .55; }
+  .step { display: flex; align-items: center; gap: 1.1cqw; background: none; border: 0; padding: 0; cursor: pointer;
+          color: #fff; font: 300 1.75cqw 'Heebo', sans-serif; letter-spacing: .05em; }
+  .step .ball { position: relative; display: grid; place-items: center; width: 4.4cqw; height: 4.4cqw; border-radius: 50%;
+                border: 1.5px solid #f2e600; background: radial-gradient(circle at 35% 30%, #5b2585, #2a0f45 70%);
+                box-shadow: 0 0 0 0 rgba(242,230,0,.0); transition: background .25s, box-shadow .25s, transform .25s; }
+  .step .ball svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .step .seams { fill: none; stroke: #f2e600; stroke-width: 1.2; opacity: .28; transition: transform .45s, opacity .25s;
+                 transform-origin: 50% 50%; }
+  .step .chev { fill: none; stroke: #f2e600; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+                transition: stroke .25s, transform .25s; }
+  .step:hover .ball, .step:focus-visible .ball { background: #f2e600; box-shadow: 0 0 1.6cqw rgba(242,230,0,.45); }
+  .step:hover .chev, .step:focus-visible .chev { stroke: #3a0f5a; }
+  .step:hover .seams { stroke: #3a0f5a; opacity: .35; transform: rotate(90deg); }
+  .step.prev:hover .chev { transform: translateX(1.5px); }
+  .step.next:hover .chev { transform: translateX(-1.5px); }
+  .step:active .ball { transform: scale(.92); }
+  .step:focus { outline: none; }
+  .step[disabled] { opacity: .28; cursor: default; pointer-events: none; }
+  .chips { display: flex; gap: .4cqw; direction: rtl; }
+  .chip { background: none; border: 0; cursor: pointer; color: rgba(255,255,255,.55); padding: .5cqw .9cqw;
+          font: 300 1.75cqw 'Oswald', sans-serif; letter-spacing: .12em; position: relative; transition: color .2s; }
+  .chip:hover { color: #fff; }
+  .chip.on { color: #f2e600; }
+  .chip.on::after { content: ""; position: absolute; left: 50%; bottom: 0; width: .55cqw; height: .55cqw;
+                    border-radius: 50%; background: #f2e600; transform: translateX(-50%); }
+  .nowhe { display: none; font-weight: 400; }
+
   /* ---------- phone: list of games instead of the 7-column grid ---------- */
   @container (max-width: 640px) {
     .days, .grid, .legend { display: none; }
@@ -58,12 +90,33 @@
     .empty { text-align: center; font-weight: 300; font-size: 18px; opacity: .8; padding: 10px; }
     .foot { padding: 22px 16px 24px; }
     .brand b { font-size: 16px; letter-spacing: 8px; } .brand span { font-size: 14px; margin-top: 4px; }
+    .nav { padding: 10px 12px; gap: 8px; }
+    .chips { display: none; }
+    .nowhe { display: block; font-size: 17px; }
+    .step { font-size: 13px; gap: 7px; }
+    .step .ball { width: 38px; height: 38px; }
   }
 </style>
 </head>
 <body>
 
 <div class="cal" id="cal">
+  <nav class="nav" aria-label="ניווט בין חודשים">
+    <button class="step prev" id="prev" type="button" aria-label="לחודש הקודם">
+      <span>לחודש הקודם</span>
+      <span class="ball"><svg viewBox="0 0 40 40" aria-hidden="true">
+        <g class="seams"><path d="M20 1v38M1 20h38"/><path d="M7 6c6 5 6 23 0 28M33 6c-6 5-6 23 0 28"/></g>
+        <path class="chev" d="M17 13l7 7-7 7"/></svg></span>
+    </button>
+    <div class="chips" id="chips"></div>
+    <div class="nowhe" id="nowhe"></div>
+    <button class="step next" id="next" type="button" aria-label="לחודש הבא">
+      <span class="ball"><svg viewBox="0 0 40 40" aria-hidden="true">
+        <g class="seams"><path d="M20 1v38M1 20h38"/><path d="M7 6c6 5 6 23 0 28M33 6c-6 5-6 23 0 28"/></g>
+        <path class="chev" d="M23 13l-7 7 7 7"/></svg></span>
+      <span>לחודש הבא</span>
+    </button>
+  </nav>
   <div class="head" id="head"><h1 class="month" id="month"></h1></div>
   <div class="days" id="days"></div>
   <div class="grid" id="grid"></div>
@@ -157,17 +210,46 @@ document.fonts && document.fonts.ready.then(fitLabels);
 // later: a Velo page script can send {year, month, games} with postMessage to update the calendar from the CMS
 addEventListener("message", e => { if (e.data && Array.isArray(e.data.games)) render(e.data); });
 
-// pick the month: ?m=YYYY-MM, else games.json "show" ("auto" = this month, or the nearest month that has data)
+// ---------- month paging (season months come from games.json "months") ----------
+const HE_MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+let DATA = null, KEYS = [], idx = 0;
+
+function show(i, dir) {
+  idx = Math.max(0, Math.min(KEYS.length - 1, i));
+  const key = KEYS[idx], [year, month] = key.split("-").map(Number);
+  render({ year, month, games: DATA.months[key] || [] });
+  document.getElementById("prev").disabled = idx === 0;
+  document.getElementById("next").disabled = idx === KEYS.length - 1;
+  document.getElementById("nowhe").textContent = `${HE_MONTHS[month - 1]} ${year}`;
+  document.querySelectorAll(".chip").forEach((c, j) => c.classList.toggle("on", j === idx));
+  try { history.replaceState(null, "", "?m=" + key); } catch (e) {}
+  if (dir) {                                   // slide in from the side we are moving to (RTL: next comes from the left)
+    const from = dir > 0 ? -24 : 24;
+    ["head", "grid", "list"].forEach(id => document.getElementById(id).animate(
+      [{ opacity: 0, transform: `translateX(${from}px)` }, { opacity: 1, transform: "none" }],
+      { duration: 320, easing: "cubic-bezier(.2,.7,.2,1)" }));
+  }
+}
+
+// start month: ?m=YYYY-MM, else games.json "show" ("auto" = this month, or the nearest season month)
 async function load() {
-  const data = await fetch("games.json?v=" + Date.now(), { cache: "no-store" }).then(r => r.json());
-  const keys = Object.keys(data.months).sort();
+  DATA = await fetch("games.json?v=" + Date.now(), { cache: "no-store" }).then(r => r.json());
+  KEYS = Object.keys(DATA.months).sort();
+  document.getElementById("chips").innerHTML = KEYS.map((k, j) =>
+    `<button class="chip" type="button" data-i="${j}">${MONTHS[+k.slice(5) - 1].slice(0, 3)}</button>`).join("");
+  document.querySelectorAll(".chip").forEach(c => c.onclick = () => show(+c.dataset.i, +c.dataset.i > idx ? 1 : -1));
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
-  let key = new URLSearchParams(location.search).get("m") || data.show || "auto";
-  if (key === "auto") key = keys.includes(today) ? today : (keys.find(k => k > today) || keys[keys.length - 1]);
-  const [year, month] = key.split("-").map(Number);
-  render({ year, month, games: data.months[key] || [] });
+  let key = new URLSearchParams(location.search).get("m") || DATA.show || "auto";
+  if (key === "auto") key = KEYS.includes(today) ? today : (KEYS.find(k => k > today) || KEYS[KEYS.length - 1]);
+  show(Math.max(0, KEYS.indexOf(key)));
 }
+document.getElementById("prev").onclick = () => show(idx - 1, -1);
+document.getElementById("next").onclick = () => show(idx + 1, 1);
+addEventListener("keydown", e => {             // RTL: left arrow = next month, right arrow = previous
+  if (e.key === "ArrowLeft") show(idx + 1, 1);
+  if (e.key === "ArrowRight") show(idx - 1, -1);
+});
 load();
 </script>
 </body>
