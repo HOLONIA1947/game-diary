@@ -102,7 +102,7 @@
   @container (max-width: 640px) {
     .days, .grid, .legend { display: none; }
     .strap { bottom: 5%; font-size: 12px; } .strap .tags { display: none; }
-    .list { display: grid; gap: 10px; padding: 18px 14px 6px; direction: rtl; }
+    .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 10px; padding: 18px 14px 6px; direction: rtl; }
     .row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 64px; }
     .row .when { flex: 0 0 76px; text-align: center; line-height: 1.05; }
     .row .when b { display: block; font-weight: 300; font-size: 27px; direction: ltr; white-space: nowrap;
@@ -114,19 +114,24 @@
     .row .lbl { flex: 1; font-size: 19px; font-weight: 500; }
     .home .when, .home .lbl, .cup .when, .cup .lbl { color: #581468; }
     .empty { text-align: center; font-weight: 300; font-size: 18px; opacity: .8; padding: 10px; }
-    .foot { padding: 22px 16px 24px; }
+    .foot { padding: 22px 16px 24px; justify-content: center; text-align: center; }
+    .brand b { padding-left: 8px; }   /* balance the trailing letter-spacing so it centres */
     .brand b { font-size: 16px; letter-spacing: 8px; } .brand span { font-size: 14px; margin-top: 4px; }
     .nav { padding: 10px 12px; gap: 8px; }
     .chips { display: none; }
     .nowhe { display: block; font-size: 16px; white-space: nowrap; }
     .step { font-size: 12.5px; gap: 6px; white-space: nowrap; }
     .step .ball { flex: 0 0 auto; width: 34px; height: 34px; }
-    .row .lbl { font-size: 18px; line-height: 1.2; }
-    /* phone: dashed orange frame + pill centred on the row's height, at its left end */
+    .row .lbl { font-size: 18px; line-height: 1.2; min-width: 0; overflow-wrap: anywhere; }
+    /* phone: small pill centred on the row's height, at its left end */
     .row { position: relative; }
-    .row.tent { outline: 2px dashed #ff9a2e; outline-offset: -5px; padding-left: 82px; }
-    .row .tbd { font-size: 11.5px; padding: 1px 8px 2px; left: 12px; top: 50%; transform: translateY(-50%); }
+    .row { min-width: 0; box-sizing: border-box; }
+    .row.tent { padding-left: 60px; }
+    .row .tbd { font-size: 9.5px; padding: 1px 6px 1px; left: 8px; top: 50%; transform: translateY(-50%); }
   }
+  @container (max-width: 380px) {
+    .row { gap: 8px; } .row .lbl { font-size: 15.5px; } .row img { width: 46px; height: 46px; }
+    .row .when { flex-basis: 60px; } .row .when b { font-size: 23px; } }
 </style>
 </head>
 <body>
