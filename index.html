@@ -17,11 +17,12 @@
   .month { position: absolute; left: 3.6cqw; bottom: 37.4%; margin: 0; font-family: 'Oswald', sans-serif;
            font-weight: 300; font-size: 13.4cqw; line-height: .78; letter-spacing: -.1cqw; }
   .days, .grid { direction: rtl; display: grid; grid-template-columns: repeat(7, 1fr); margin: 0 1.55cqw 0 3.35cqw; }
-  .days { position: relative; margin-top: -4.6cqw; z-index: 1; }
+  .days { position: relative; margin-top: -4cqw; height: 4cqw; z-index: 1; }
+  .days div { box-sizing: border-box; height: 4cqw; }
   .days div { text-align: center; font-weight: 300; font-size: 3.1cqw; line-height: 1; padding-bottom: .9cqw;
               border-left: 1px solid rgba(255,255,255,.85); }
   .days div:last-child { border-left: 0; }
-  .grid { border-top: 1px solid rgba(255,255,255,.9); }
+  .grid { position: relative; z-index: 1; border-top: 1px solid rgba(255,255,255,.9); }
   .cell { position: relative; aspect-ratio: 5 / 4; border-left: 1px solid rgba(255,255,255,.85);
           border-bottom: 1px solid rgba(255,255,255,.9); }
   .cell:nth-child(7n) { border-left: 0; }
