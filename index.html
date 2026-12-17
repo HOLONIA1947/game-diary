@@ -14,8 +14,18 @@
   .head { position: relative; aspect-ratio: 1800 / 948; background: #3a1d52 center top / cover no-repeat; }
   .head::after { content: ""; position: absolute; inset: auto 0 0 0; height: 12%;
                  background: linear-gradient(transparent, #130620); }
-  .month { position: absolute; left: 3.6cqw; bottom: 37.4%; margin: 0; font-family: 'Oswald', sans-serif;
+  /* club name stretched over the full width of the month name */
+  .title { position: absolute; left: 3.6cqw; bottom: 36.2%; display: inline-flex; flex-direction: column; }
+  .club { width: 0; min-width: 100%; margin: 0 0 1.3cqw .35cqw; white-space: nowrap; overflow: visible;
+          font: 300 2.25cqw 'Heebo', sans-serif; line-height: 1; color: #fff; }
+  .month { margin: 0; font-family: 'Oswald', sans-serif;
            font-weight: 300; font-size: 13.4cqw; line-height: .78; letter-spacing: -.1cqw; }
+  /* one-line subtitle strip just above the day names */
+  .strap { position: absolute; z-index: 1; left: 3.8cqw; right: 3.2cqw; bottom: 5.6cqw; display: flex; direction: ltr;
+           justify-content: space-between; align-items: baseline; font: 300 1.55cqw 'Heebo', sans-serif;
+           letter-spacing: .42em; color: #fff; text-transform: uppercase; white-space: nowrap; }
+  .strap .pc { flex: 0 0 42%; } .strap .pc b { font-weight: 300; color: #f2e600; }
+  .strap .tags { flex: 1; display: flex; justify-content: space-between; }
   .days, .grid { direction: rtl; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0 1.55cqw 0 3.35cqw; }
   .days { position: relative; margin-top: -4cqw; height: 4cqw; z-index: 1; }
   .days div { box-sizing: border-box; height: 4cqw; }
@@ -91,6 +101,7 @@
   /* ---------- phone: list of games instead of the 7-column grid ---------- */
   @container (max-width: 640px) {
     .days, .grid, .legend { display: none; }
+    .strap { bottom: 5%; font-size: 12px; } .strap .tags { display: none; }
     .list { display: grid; gap: 10px; padding: 18px 14px 6px; direction: rtl; }
     .row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 64px; }
     .row .when { flex: 0 0 76px; text-align: center; line-height: 1.05; }
@@ -137,7 +148,8 @@
       <span><i class="pre">לחודש </i>הבא</span>
     </button>
   </nav>
-  <div class="head" id="head"><h1 class="month" id="month"></h1></div>
+  <div class="head" id="head"><div class="title"><div class="club" id="club">HAPOEL MAOZ DANIEL HOLON</div><h1 class="month" id="month"></h1></div>
+    <div class="strap"><span class="pc"><b>PURPLE</b> CALENDAR</span><span class="tags"><span>GAMES</span><span>DATES</span><span>COUNTRIES</span></span></div></div>
   <div class="days" id="days"></div>
   <div class="grid" id="grid"></div>
   <div class="list" id="list"></div>
@@ -154,7 +166,7 @@
 
 <script>
 /* Header image and games live next to this file (GitHub Pages). */
-const HEADER_URL = "calendar-header.jpg";
+const HEADER_URL = "calendar-header-clean.jpg";
 
 const W = "https://static.wixstatic.com/media/";
 const TEAMS = {
@@ -189,6 +201,7 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 function render(m) {
   document.getElementById("head").style.backgroundImage = `url("${HEADER_URL}")`;
   document.getElementById("month").textContent = MONTHS[m.month - 1];
+  fitClub();
   document.getElementById("days").innerHTML = DAYS.map(d => `<div>${d}</div>`).join("");
 
   const first = new Date(m.year, m.month - 1, 1).getDay();       // 0 = Sunday
@@ -230,6 +243,20 @@ function fitLabels() {
 }
 addEventListener("resize", fitLabels);
 document.fonts && document.fonts.ready.then(fitLabels);
+
+// stretch "HAPOEL MAOZ DANIEL HOLON" (letter-spacing) to the exact width of the month name
+function fitClub() {
+  const c = document.getElementById("club"), mo = document.getElementById("month");
+  c.style.letterSpacing = "0px"; c.style.fontSize = "";
+  const r = document.createRange(); r.selectNodeContents(c);
+  let cw = r.getBoundingClientRect().width;
+  const mw = mo.getBoundingClientRect().width - parseFloat(getComputedStyle(c).marginLeft) - mo.clientWidth * 0.01;
+  const n = c.textContent.length;
+  if (cw > mw) { c.style.fontSize = (parseFloat(getComputedStyle(c).fontSize) * mw / cw) + "px"; return; }
+  c.style.letterSpacing = ((mw - cw) / (n - 1)) + "px";
+}
+addEventListener("resize", fitClub);
+document.fonts && document.fonts.ready.then(fitClub);
 
 // later: a Velo page script can send {year, month, games} with postMessage to update the calendar from the CMS
 addEventListener("message", e => { if (e.data && Array.isArray(e.data.games)) render(e.data); });
