@@ -10,10 +10,10 @@
       { "day": 28, "team": "bnei-herzliya", "kind": "away" }
     ],
     "2027-01": [
-      { "day": 3, "team": "ness-ziona", "kind": "away" },
-      { "day": 10, "team": "hapoel-tel-aviv", "kind": "home" },
-      { "day": 17, "team": "hapoel-beer-sheva", "kind": "home" },
-      { "day": 24, "team": "maccabi-ramat-gan", "kind": "home" }
+      { "day": 3, "team": "ness-ziona", "kind": "away", "tentative": true },
+      { "day": 10, "team": "hapoel-tel-aviv", "kind": "home", "tentative": true },
+      { "day": 17, "team": "hapoel-beer-sheva", "kind": "home", "tentative": true },
+      { "day": 24, "team": "maccabi-ramat-gan", "kind": "home", "tentative": true }
     ],
     "2027-02": [],
     "2027-03": [],

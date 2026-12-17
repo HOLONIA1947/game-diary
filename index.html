@@ -27,7 +27,7 @@
           border-bottom: 1px solid rgba(255,255,255,.9); }
   .cell:nth-child(7n) { border-left: 0; }
   .num { position: absolute; left: 1.35cqw; top: .7cqw; font-weight: 300; font-size: 1.9cqw; direction: ltr; }
-  .cell.game .logo { position: absolute; right: .9cqw; top: .65cqw; width: 8.6cqw; height: 7.3cqw;
+  .cell.game .logo { position: absolute; right: .9cqw; top: .65cqw; width: 7.8cqw; height: 7cqw;
                      object-fit: contain; object-position: center; }
   .cell.game .lbl { position: absolute; left: 0; right: 0; bottom: .65cqw; text-align: center; font-weight: 400;
                     font-size: 1.8cqw; line-height: 1.15; padding: 0 .3cqw; white-space: nowrap; }
@@ -75,6 +75,12 @@
   .chip.on::after { content: ""; position: absolute; left: 50%; bottom: 0; width: .55cqw; height: .55cqw;
                     border-radius: 50%; background: #f2e600; transform: translateX(-50%); }
   .nowhe { display: none; font-weight: 400; }
+
+  /* ---------- "*לא סופי" – date not final (games.json: "tentative": true) ---------- */
+  .tbd { position: absolute; z-index: 2; white-space: nowrap; color: #ff9a2e; font: 500 1.05cqw 'Heebo', sans-serif;
+         background: rgba(22, 5, 38, .72); border-radius: 999px; padding: .12cqw .6cqw .18cqw; line-height: 1.25; }
+  /* desktop: small pill under the date number */
+  .cell .tbd { left: 1cqw; top: 3.3cqw; font-size: 1cqw; }
   .pre { font-style: normal; }
   @container (max-width: 380px) { .pre { display: none; } }
 
@@ -101,6 +107,10 @@
     .step { font-size: 12.5px; gap: 6px; white-space: nowrap; }
     .step .ball { flex: 0 0 auto; width: 34px; height: 34px; }
     .row .lbl { font-size: 18px; line-height: 1.2; }
+    /* phone: dashed orange frame + pill centred on the row's height, at its left end */
+    .row { position: relative; }
+    .row.tent { outline: 2px dashed #ff9a2e; outline-offset: -5px; padding-left: 82px; }
+    .row .tbd { font-size: 11.5px; padding: 1px 8px 2px; left: 12px; top: 50%; transform: translateY(-50%); }
   }
 </style>
 </head>
@@ -186,7 +196,8 @@ function render(m) {
     const g = d && byDay[d];
     if (!g) return `<div class="cell">${d ? `<span class="num">${d}</span>` : ""}</div>`;
     const t = TEAMS[g.team] || [];
-    return `<div class="cell game ${g.kind}"><span class="num">${d}</span>` +
+    return `<div class="cell game ${g.kind}${g.tentative ? " tent" : ""}"><span class="num">${d}</span>` +
+           (g.tentative ? `<span class="tbd">*לא סופי</span>` : "") +
            (t[1] ? `<img class="logo" src="${W + t[1]}" alt="">` : "") +
            `<div class="lbl">${esc(label(g))}</div></div>`;
   }).join("");
@@ -195,7 +206,9 @@ function render(m) {
   document.getElementById("list").innerHTML = games.length ? games.map(g => {
     const t = TEAMS[g.team] || [];
     const dow = DAYS[new Date(m.year, m.month - 1, g.day).getDay()];
-    return `<div class="row ${g.kind}"><div class="when"><b>${g.day}.${m.month}</b><span>יום ${dow}</span></div>` +
+    return `<div class="row ${g.kind}${g.tentative ? " tent" : ""}">` +
+           (g.tentative ? `<span class="tbd">*לא סופי</span>` : "") +
+           `<div class="when"><b>${g.day}.${m.month}</b><span>יום ${dow}</span></div>` +
            (t[1] ? `<img src="${W + t[1]}" alt="">` : "") + `<div class="lbl">${esc(label(g))}</div></div>`;
   }).join("") : `<div class="empty">אין משחקים החודש</div>`;
 
