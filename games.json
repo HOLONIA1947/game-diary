@@ -15,10 +15,25 @@
       { "day": 17, "team": "hapoel-beer-sheva", "kind": "home", "tentative": true },
       { "day": 24, "team": "maccabi-ramat-gan", "kind": "home", "tentative": true }
     ],
-    "2027-02": [],
-    "2027-03": [],
-    "2027-04": [],
-    "2027-05": [],
+    "2027-02": [
+      { "day": 7, "team": "galil-elyon", "kind": "away", "tentative": true },
+      { "day": 21, "team": "hapoel-eilat", "kind": "home", "tentative": true }
+    ],
+    "2027-03": [
+      { "day": 7, "team": "maccabi-tel-aviv", "kind": "home", "tentative": true },
+      { "day": 14, "team": "hapoel-haemek", "kind": "away", "tentative": true },
+      { "day": 21, "team": "rishon-lezion", "kind": "away", "tentative": true },
+      { "day": 28, "team": "kiryat-ata", "kind": "home", "tentative": true }
+    ],
+    "2027-04": [
+      { "day": 4, "team": "ness-ziona", "kind": "home", "tentative": true },
+      { "day": 11, "team": "hapoel-tel-aviv", "kind": "away", "tentative": true },
+      { "day": 18, "team": "bnei-herzliya", "kind": "home", "tentative": true },
+      { "day": 25, "team": "maccabi-ashdod", "kind": "away", "tentative": true }
+    ],
+    "2027-05": [
+      { "day": 2, "team": "hapoel-jerusalem", "kind": "away", "tentative": true }
+    ],
     "2027-06": []
   }
 }
