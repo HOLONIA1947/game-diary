@@ -75,14 +75,19 @@
   .chip.on::after { content: ""; position: absolute; left: 50%; bottom: 0; width: .55cqw; height: .55cqw;
                     border-radius: 50%; background: #f2e600; transform: translateX(-50%); }
   .nowhe { display: none; font-weight: 400; }
+  .pre { font-style: normal; }
+  @container (max-width: 380px) { .pre { display: none; } }
 
   /* ---------- phone: list of games instead of the 7-column grid ---------- */
   @container (max-width: 640px) {
     .days, .grid, .legend { display: none; }
     .list { display: grid; gap: 10px; padding: 18px 14px 6px; direction: rtl; }
     .row { display: flex; align-items: center; gap: 12px; padding: 10px 12px; min-height: 64px; }
-    .row .when { width: 54px; text-align: center; line-height: 1.05; }
-    .row .when b { display: block; font-weight: 300; font-size: 30px; direction: ltr; }
+    .row .when { flex: 0 0 76px; text-align: center; line-height: 1.05; }
+    .row .when b { display: block; font-weight: 300; font-size: 27px; direction: ltr; white-space: nowrap;
+                   letter-spacing: -.02em; font-variant-numeric: tabular-nums; }
+    .row img { flex: 0 0 auto; }
+    .row.away { background: linear-gradient(90deg, #a54fdc 0%, #7a2fb0 45%, #3e1266 100%); }
     .row .when span { font-size: 13px; font-weight: 300; }
     .row img { width: 56px; height: 56px; object-fit: contain; }
     .row .lbl { flex: 1; font-size: 19px; font-weight: 500; }
@@ -92,9 +97,10 @@
     .brand b { font-size: 16px; letter-spacing: 8px; } .brand span { font-size: 14px; margin-top: 4px; }
     .nav { padding: 10px 12px; gap: 8px; }
     .chips { display: none; }
-    .nowhe { display: block; font-size: 17px; }
-    .step { font-size: 13px; gap: 7px; }
-    .step .ball { width: 38px; height: 38px; }
+    .nowhe { display: block; font-size: 16px; white-space: nowrap; }
+    .step { font-size: 12.5px; gap: 6px; white-space: nowrap; }
+    .step .ball { flex: 0 0 auto; width: 34px; height: 34px; }
+    .row .lbl { font-size: 18px; line-height: 1.2; }
   }
 </style>
 </head>
@@ -103,7 +109,7 @@
 <div class="cal" id="cal">
   <nav class="nav" aria-label="ניווט בין חודשים">
     <button class="step prev" id="prev" type="button" aria-label="לחודש הקודם">
-      <span>לחודש הקודם</span>
+      <span><i class="pre">לחודש </i>הקודם</span>
       <span class="ball"><svg viewBox="0 0 40 40" aria-hidden="true">
         <g class="seams"><path d="M20 1v38M1 20h38"/><path d="M7 6c6 5 6 23 0 28M33 6c-6 5-6 23 0 28"/></g>
         <path class="chev" d="M17 13l7 7-7 7"/></svg></span>
@@ -114,7 +120,7 @@
       <span class="ball"><svg viewBox="0 0 40 40" aria-hidden="true">
         <g class="seams"><path d="M20 1v38M1 20h38"/><path d="M7 6c6 5 6 23 0 28M33 6c-6 5-6 23 0 28"/></g>
         <path class="chev" d="M23 13l-7 7 7 7"/></svg></span>
-      <span>לחודש הבא</span>
+      <span><i class="pre">לחודש </i>הבא</span>
     </button>
   </nav>
   <div class="head" id="head"><h1 class="month" id="month"></h1></div>
