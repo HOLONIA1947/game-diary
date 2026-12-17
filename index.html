@@ -35,12 +35,16 @@
   .home { background: linear-gradient(90deg, #e0ba25, #d8dd25); }
   .home .lbl { color: #581468; }
   .bcl  { background: linear-gradient(90deg, #37a6a8, #057482); }
+  .cup  { background: linear-gradient(90deg, #ffffff, #e9e3ef); }
+  .cup .lbl, .cup .num { color: #581468; }
   .foot { display: flex; justify-content: space-between; align-items: center; direction: ltr;
           padding: 3.2cqw 1.6cqw 3.4cqw 3.6cqw; }
   .brand b { display: block; font-weight: 300; font-size: 2.9cqw; letter-spacing: 1.55cqw; }
   .brand span { display: block; font-weight: 300; font-size: 2.6cqw; margin-top: .6cqw; }
-  .legend { direction: rtl; display: grid; gap: 1cqw; }
-  .legend div { display: flex; align-items: center; gap: 1cqw; font-weight: 300; font-size: 2.1cqw; }
+  .legend { direction: rtl; display: grid; gap: .45cqw; }
+  .legend div { display: flex; align-items: center; gap: 1cqw; font-weight: 300; font-size: 2.1cqw; line-height: 1.25; }
+  .legend .lg-cup { display: none; }
+  .legend.with-cup .lg-cup { display: flex; }
   .legend i { width: 2.1cqw; height: 2.1cqw; border: .12cqw solid #fff; }
   .list { display: none; }
 
@@ -97,7 +101,7 @@
     .row .when span { font-size: 13px; font-weight: 300; }
     .row img { width: 56px; height: 56px; object-fit: contain; }
     .row .lbl { flex: 1; font-size: 19px; font-weight: 500; }
-    .home .when, .home .lbl { color: #581468; }
+    .home .when, .home .lbl, .cup .when, .cup .lbl { color: #581468; }
     .empty { text-align: center; font-weight: 300; font-size: 18px; opacity: .8; padding: 10px; }
     .foot { padding: 22px 16px 24px; }
     .brand b { font-size: 16px; letter-spacing: 8px; } .brand span { font-size: 14px; margin-top: 4px; }
@@ -139,10 +143,11 @@
   <div class="list" id="list"></div>
   <div class="foot">
     <div class="brand"><b>HOLONIA</b><span>SEASON 26-27</span></div>
-    <div class="legend">
+    <div class="legend" id="legend">
       <div><i style="background:#39a9aa"></i>משחק ליגת האלופות</div>
       <div><i style="background:#e1c615"></i>משחק בית בהיכל הטוטו</div>
       <div><i style="background:#b505bf"></i>משחק חוץ</div>
+      <div class="lg-cup"><i style="background:#ffffff"></i>משחק גביע</div>
     </div>
   </div>
 </div>
@@ -173,7 +178,7 @@ const TEAMS = {
 };
 const DAYS = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
 const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
-const TAG = { home: "(בית)", away: "(חוץ)" };
+const TAG = { home: "(בית)", away: "(חוץ)", cup: "(גביע)" };
 
 function label(g) {
   const t = TEAMS[g.team] || [g.team, ""];
@@ -238,6 +243,8 @@ function show(i, dir) {
   idx = Math.max(0, Math.min(KEYS.length - 1, i));
   const key = KEYS[idx], [year, month] = key.split("-").map(Number);
   render({ year, month, games: DATA.months[key] || [] });
+  document.getElementById("legend").classList.toggle("with-cup",
+    (DATA.cupLegend || []).includes(key) || (DATA.months[key] || []).some(g => g.kind === "cup"));
   document.getElementById("prev").disabled = idx === 0;
   document.getElementById("next").disabled = idx === KEYS.length - 1;
   document.getElementById("nowhe").textContent = `${HE_MONTHS[month - 1]} ${year}`;

@@ -1,5 +1,6 @@
 {
   "show": "auto",
+  "cupLegend": ["2027-01", "2027-02"],
   "months": {
     "2026-12": [
       { "day": 5, "team": "maccabi-ramat-gan", "kind": "away" },
