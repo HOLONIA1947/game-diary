@@ -69,7 +69,7 @@
   .step[disabled] { opacity: .28; cursor: default; pointer-events: none; }
   .chips { display: flex; gap: .4cqw; direction: rtl; }
   .chip { background: none; border: 0; cursor: pointer; color: rgba(255,255,255,.55); padding: .5cqw .9cqw;
-          font: 300 1.75cqw 'Oswald', sans-serif; letter-spacing: .12em; position: relative; transition: color .2s; }
+          font: 400 1.75cqw 'Heebo', sans-serif; letter-spacing: .02em; position: relative; transition: color .2s; }
   .chip:hover { color: #fff; }
   .chip.on { color: #f2e600; }
   .chip.on::after { content: ""; position: absolute; left: 50%; bottom: 0; width: .55cqw; height: .55cqw;
@@ -212,6 +212,7 @@ addEventListener("message", e => { if (e.data && Array.isArray(e.data.games)) re
 
 // ---------- month paging (season months come from games.json "months") ----------
 const HE_MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+const HE_SHORT  = ["ינו׳","פבר׳","מרץ","אפר׳","מאי","יוני","יולי","אוג׳","ספט׳","אוק׳","נוב׳","דצמ׳"];
 let DATA = null, KEYS = [], idx = 0;
 
 function show(i, dir) {
@@ -236,7 +237,7 @@ async function load() {
   DATA = await fetch("games.json?v=" + Date.now(), { cache: "no-store" }).then(r => r.json());
   KEYS = Object.keys(DATA.months).sort();
   document.getElementById("chips").innerHTML = KEYS.map((k, j) =>
-    `<button class="chip" type="button" data-i="${j}">${MONTHS[+k.slice(5) - 1].slice(0, 3)}</button>`).join("");
+    `<button class="chip" type="button" data-i="${j}">${HE_SHORT[+k.slice(5) - 1]}</button>`).join("");
   document.querySelectorAll(".chip").forEach(c => c.onclick = () => show(+c.dataset.i, +c.dataset.i > idx ? 1 : -1));
   const now = new Date();
   const today = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, "0")}`;
