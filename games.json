@@ -2,6 +2,21 @@
   "show": "auto",
   "cupLegend": ["2027-01", "2027-02"],
   "months": {
+    "2026-10": [
+      { "day": 6, "team": "cholet", "kind": "bcl", "home": true, "country": "בולגריה", "time": "18:45", "score": [79, 99] },
+      { "day": 11, "team": "hapoel-jerusalem", "kind": "home", "time": "20:55", "score": [69, 92] },
+      { "day": 14, "team": "spartak-subotica", "kind": "bcl", "country": "סרביה", "time": "21:00", "score": [84, 86] },
+      { "day": 19, "team": "hapoel-eilat", "kind": "away", "time": "20:05", "score": [78, 69] },
+      { "day": 23, "team": "hapoel-beer-sheva", "kind": "away", "time": "14:00", "score": [75, 91] },
+      { "day": 28, "team": "rasta-vechta", "kind": "bcl", "country": "גרמניה", "time": "20:00", "score": [81, 88] }
+    ],
+    "2026-11": [
+      { "day": 2, "team": "rishon-lezion", "kind": "home", "time": "20:15", "score": [70, 78] },
+      { "day": 6, "team": "galil-elyon", "kind": "home", "time": "13:00", "score": [101, 110] },
+      { "day": 10, "team": "rasta-vechta", "kind": "bcl", "home": true, "country": "בולגריה", "time": "19:30", "score": [85, 90] },
+      { "day": 16, "team": "hapoel-haemek", "kind": "home", "time": "20:05", "score": [87, 69] },
+      { "day": 21, "team": "maccabi-tel-aviv", "kind": "away", "time": "20:55", "score": [93, 58] }
+    ],
     "2026-12": [
       { "day": 5, "team": "maccabi-ramat-gan", "kind": "away", "time": "20:15", "score": [79, 98] },
       { "day": 9, "team": "spartak-subotica", "kind": "bcl", "home": true, "country": "בולגריה", "time": "19:30", "score": [69, 75] },
