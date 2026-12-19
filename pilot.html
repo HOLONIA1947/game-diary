@@ -157,10 +157,15 @@
   .gm .tix.tix { background: #f2e600; color: #3a0b4d; } .gm.home .tix.tix, .gm.cup .tix.tix { background: #6b1f87; color: #fff; }
   @container (max-width: 350px) { .gm { padding-right: 11px; } .gm .act { flex-basis: 76px; } .gm .info { padding-left: 8px; } .gm .top { font-size: 10.5px; gap: 5px; } .gm .dt b { font-size: 13px; } .gm .pill { min-width: 60px; } }
   .hint, .bar { display: none; }
+  /* white rounded block, same finish as the video playlist so each chapter of the page reads as one block */
+  html, body { background: transparent; }
+  .block { box-sizing: border-box; padding: 16px; border-radius: 14px; background: #ffffff; border: 1px solid #e4dfe8; }
+  .block > .cal { border-radius: 10px; }
   /* phone: the page always fills its frame exactly and only the games scroll. If the page itself could
      scroll too, a finger at the end of the games would get stuck on it before the site moves */
   @media (max-width: 640px) {
     html, body { height: 100%; overflow: hidden; }
+    .block { height: 100%; padding: 10px; }
     .cal { height: 100%; display: flex; flex-direction: column; }
     .cal > * { flex: none; }
     .cal > .listbox { flex: 1 1 0; min-height: 0; margin-top: 16px; }
@@ -184,15 +189,17 @@
   }
   /* inside Wix the frame is only 280px wide */
   @container (max-width: 305px) {
-    .gm { padding-right: 9px; } .gm .act { flex-basis: 68px; } .gm .info { padding-left: 6px; } .gm .pill { min-width: 56px; padding-left: 5px; padding-right: 5px; font-size: 11.5px; }
+    .gm { padding-right: 9px; } .gm .act { flex-basis: 61px; } .gm .info { padding-left: 5px; } .gm .pill { min-width: 53px; padding-left: 4px; padding-right: 4px; font-size: 11px; }
     .gm .tm { font-size: 13.5px; gap: 6px; } .gm .tm img, .gm .tm i { width: 19px; height: 19px; } .gm .lgw { display: none; }
     .gm .top { gap: 4px; font-size: 10px; letter-spacing: -.1px; }
+    .list { padding: 0 13px 0 8px; } .bar::before, .bar i { right: 3px; }
+    .nav { padding: 10px 8px; gap: 4px; } .step { gap: 4px; font-size: 12px; } .step .ball { width: 32px; height: 32px; } .nowhe { font-size: 15px; }
   }
 </style>
 </head>
 <body>
 
-<div class="cal" id="cal">
+<div class="block"><div class="cal" id="cal">
   <nav class="nav" aria-label="ניווט בין חודשים">
     <button class="step prev" id="prev" type="button" aria-label="לחודש הקודם">
       <span><i class="pre">לחודש </i>הקודם</span>
@@ -223,7 +230,7 @@
       <div class="lg-cup"><i style="background:#ffffff"></i>משחק גביע</div>
     </div>
   </div>
-</div>
+</div></div>
 
 <script>
 /* Header image and games live next to this file (GitHub Pages). */
