@@ -117,6 +117,8 @@
   .cell .buy { font-size: 1.32cqw; line-height: 1; padding: .75cqw 1.05cqw .8cqw; box-shadow: 0 .3cqw .9cqw rgba(0,0,0,.35);
                transform: scale(.94); transition: transform .18s; }
   .cell .veil:hover .buy { transform: none; }
+  .cell .veil.soon { cursor: default; }
+  .cell .veil.soon .buy { color: #fff; background: #6b1f87; }       /* not on sale yet: not a link */
   .tick { position: absolute; left: 4.15cqw; top: 1.2cqw; width: 1.75cqw; transform: rotate(-12deg); }
   .home, .cup { color: #581468; }
   .home .num { color: #581468; }
@@ -168,7 +170,9 @@
     .row .buy { position: relative; } .row .buy::after { content: ""; position: absolute; inset: -10px -8px; }   /* easier to tap */
     .row .mid:has(.recap) .where { line-height: 1.1; } .row .mid:has(.recap) .res { line-height: 1.1; }   /* three lines in the same row height */
     .row .buy.recap { padding: 4px 11px 5px; margin-top: 2px; }
-    .row.home .buy, .row.cup .buy { color: #fff; background: #6b1f87; }
+    .row .buy.soon { font-size: 11px; padding: 5px 8px 6px; color: #fff; background: rgba(40, 14, 54, .62); }
+    .row .buy.soon::after { content: none; }
+    .row.home .buy:not(.soon), .row.cup .buy:not(.soon) { color: #fff; background: #6b1f87; }
     .row .when span { display: block; line-height: 1.3; }
     .row .tbd { position: static; display: inline-block; transform: none; font-size: 10.5px; margin-top: 3px; }
     .row .when .tbd { display: inline-block; font-weight: 500; font-size: 10.5px; }
@@ -273,14 +277,14 @@ function render(m) {
     const g = d && byDay[d];
     if (!g) return `<div class="cell">${d ? `<span class="num">${d}</span>` : ""}</div>`;
     return `<div class="cell game ${g.kind}"><span class="num">${d}</span><span class="where">${esc(where(g))}</span>` +
-           `<div class="duo">${side(host(g))}${side(guest(g))}</div>${status(g)}${g.tickets ? TICKET : ""}${link(g) ? `<a class="veil" href="${esc(link(g))}" target="_blank" rel="noopener"><span class="buy">${g.score ? "לסיכום המשחק" : "לרכישת כרטיסים"}</span></a>` : ""}</div>`;
+           `<div class="duo">${side(host(g))}${side(guest(g))}</div>${status(g)}${g.tickets ? TICKET : ""}${link(g) ? `<a class="veil" href="${esc(link(g))}" target="_blank" rel="noopener"><span class="buy">${g.score ? "לסיכום המשחק" : "לרכישת כרטיסים"}</span></a>` : g.soon ? `<div class="veil soon"><span class="buy">לרכישה בקרוב</span></div>` : ""}</div>`;
   }).join("");
 
   const games = [...m.games].sort((a, b) => a.day - b.day);
   document.getElementById("list").innerHTML = games.length ? games.map(g => {
     const dow = DAYS[new Date(m.year, m.month - 1, g.day).getDay()];
     return `<div class="row ${g.kind}"><div class="when"><b>${g.day}.${m.month}</b><span>יום ${dow}</span>${g.score ? "" : g.tentative ? `<span class="tbd">*לא סופי</span>` : g.time ? `<span>${g.time}</span>` : ""}</div>` +
-           `<div class="duo">${side(host(g))}<div class="mid"><span class="where">${esc(where(g))}</span><span class="res">${g.score ? `${g.score[1]} - ${g.score[0]}` : g.tickets ? `<a class="buy" href="${esc(g.tickets)}" target="_blank" rel="noopener">לכרטיסים</a>` : "--:--"}</span>${g.score && g.recap ? `<a class="buy recap" href="${esc(g.recap)}" target="_blank" rel="noopener">לסיכום</a>` : ""}</div>${side(guest(g))}</div></div>`;
+           `<div class="duo">${side(host(g))}<div class="mid"><span class="where">${esc(where(g))}</span><span class="res">${g.score ? `${g.score[1]} - ${g.score[0]}` : g.tickets ? `<a class="buy" href="${esc(g.tickets)}" target="_blank" rel="noopener">לכרטיסים</a>` : g.soon ? `<span class="buy soon">לרכישה בקרוב</span>` : "--:--"}</span>${g.score && g.recap ? `<a class="buy recap" href="${esc(g.recap)}" target="_blank" rel="noopener">לסיכום</a>` : ""}</div>${side(guest(g))}</div></div>`;
   }).join("") : `<div class="empty">אין משחקים החודש</div>`;
 
   fitLabels();
@@ -361,6 +365,9 @@ function addTickets(html, now = new Date()) {
           !g.score && !started(k, g, now)) g.tickets = url;
     }
   }
+  // upcoming league/cup games without a link yet. Not Champions League: no ticket sales there
+  if (list) for (const k of KEYS) for (const g of DATA.months[k])
+    g.soon = g.kind !== "bcl" && !g.tickets && !g.score && !started(k, g, now);
 }
 
 // start month: ?m=YYYY-MM, else games.json "show" ("auto" or a month)
