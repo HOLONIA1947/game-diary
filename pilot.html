@@ -168,8 +168,8 @@
     .bar::before { content: ""; position: absolute; top: 0; bottom: 0; right: 4px; width: 5px; border-radius: 3px; background: rgba(255,255,255,.14); }
     .bar i { position: absolute; top: 0; right: 4px; width: 5px; border-radius: 3px; background: #f2e600; }
     .bar[hidden] { display: none; }
-    .strap { left: 0; right: 0; bottom: -8px; flex-direction: column; align-items: center; gap: 5px; }
-    .strap .pc { flex: none; padding-left: .3em; }        /* balance the trailing letter-spacing */
+    .strap { left: 0; right: 0; bottom: -3px; justify-content: center; }
+    .strap .pc { display: none; }
     .strap .hint { display: flex; align-items: center; gap: 5px; height: 18px; direction: rtl; font-family: 'Heebo', sans-serif; font-size: 13.5px; font-weight: 400; letter-spacing: 0; }
     .hint svg { width: 9px; height: 15px; animation: bob .7s ease-in-out 1s 2; }
     @keyframes bob { 30% { transform: translateY(-3px); } 70% { transform: translateY(3px); } }
@@ -297,14 +297,9 @@ function render(m) {
   }).join("") : `<div class="empty">אין משחקים החודש</div>`;
 
   fitLabels();
-  // open on the next game, with the one before it peeking out above
-  const list = document.getElementById("list"), key = `${m.year}-${String(m.month).padStart(2, "0")}`, now = new Date();
-  const i = games.findIndex(g => !g.score && !started(key, g, now, 150)), card = list.children[i];
-  if (shown !== key) {
-    list.scrollTop = 0;
-    if (i > 0) list.scrollTop = card.getBoundingClientRect().top - list.getBoundingClientRect().top - 42;
-    shown = key;
-  }
+  // a month opens from its first game
+  const list = document.getElementById("list"), key = `${m.year}-${m.month}`;
+  if (shown !== key) { list.scrollTop = 0; shown = key; }
   const many = list.scrollHeight > list.clientHeight + 4, num = games.length;
   document.getElementById("hint").innerHTML = !num ? "" : `<span>${num === 1 ? "משחק אחד" : num + " משחקים"} החודש${many ? " · גללו" : ""}</span>` +
     (many ? `<svg viewBox="0 0 9 15" fill="none" stroke="#f2e600" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 1v13M1.2 4.2 4.5 1l3.3 3.2M1.2 10.8 4.5 14l3.3-3.2"/></svg>` : "");
