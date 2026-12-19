@@ -87,6 +87,9 @@ def winner_games(page, now):
         score = re.search(r">\s*(\d{2,3})\s*-\s*(\d{2,3})\s*<", cells[-1])
         if score and now > start + timedelta(minutes=110):
             g["score"] = [int(score[2]), int(score[1])]
+            zone = re.search(r"game-zone\.asp\?GameId=(\d+)", cells[-1])
+            if zone:
+                g["recap"] = f"https://basket.co.il/game-zone.asp?GameId={zone[1]}"
         out.append((f"{day[3]}-{day[2]}", g))
     if rounds < 26:                            # a full regular season is 26 rounds
         raise SourceError(f"Winner League: only {rounds} league games on the page")
@@ -119,6 +122,8 @@ def bcl_games(page):
             item["tentative"] = True
         if g.get("gameResultStatusCode") == "VALID" and not g.get("isLive"):
             item["score"] = [g["teamAScore"], g["teamBScore"]]
+            if a.get("code") and b.get("code"):
+                item["recap"] = f"https://www.championsleague.basketball/en/games/{g['gameId']}-{a['code']}-{b['code']}"
         series = (rival, (g.get("round") or {}).get("roundCode"))
         if series[1] in ("Play-ins", "QF") and "score" in item:
             k = series + (g["teamAScore"] > g["teamBScore"],) if home else series + (g["teamBScore"] > g["teamAScore"],)

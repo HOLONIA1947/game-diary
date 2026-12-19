@@ -3,25 +3,25 @@
   "cupLegend": ["2027-01", "2027-02"],
   "months": {
     "2026-10": [
-      { "day": 6, "team": "cholet", "kind": "bcl", "home": true, "country": "בולגריה", "time": "18:45", "score": [79, 99] },
-      { "day": 11, "team": "hapoel-jerusalem", "kind": "home", "time": "20:55", "score": [69, 92] },
-      { "day": 14, "team": "spartak-subotica", "kind": "bcl", "country": "סרביה", "time": "21:00", "score": [84, 86] },
-      { "day": 19, "team": "hapoel-eilat", "kind": "away", "time": "20:05", "score": [78, 69] },
-      { "day": 23, "team": "hapoel-beer-sheva", "kind": "away", "time": "14:00", "score": [75, 91] },
-      { "day": 28, "team": "rasta-vechta", "kind": "bcl", "country": "גרמניה", "time": "20:00", "score": [81, 88] }
+      { "day": 6, "team": "cholet", "kind": "bcl", "home": true, "country": "בולגריה", "time": "18:45", "score": [79, 99], "recap": "https://www.championsleague.basketball/en/games/136283-HOLO-CHO" },
+      { "day": 11, "team": "hapoel-jerusalem", "kind": "home", "time": "20:55", "score": [69, 92], "recap": "https://basket.co.il/game-zone.asp?GameId=26647" },
+      { "day": 14, "team": "spartak-subotica", "kind": "bcl", "country": "סרביה", "time": "21:00", "score": [84, 86], "recap": "https://www.championsleague.basketball/en/games/136286-SPAR-HOLO" },
+      { "day": 19, "team": "hapoel-eilat", "kind": "away", "time": "20:05", "score": [78, 69], "recap": "https://basket.co.il/game-zone.asp?GameId=26659" },
+      { "day": 23, "team": "hapoel-beer-sheva", "kind": "away", "time": "14:00", "score": [75, 91], "recap": "https://basket.co.il/game-zone.asp?GameId=26660" },
+      { "day": 28, "team": "rasta-vechta", "kind": "bcl", "country": "גרמניה", "time": "20:00", "score": [81, 88], "recap": "https://www.championsleague.basketball/en/games/136288-VEC-HOLO" }
     ],
     "2026-11": [
-      { "day": 2, "team": "rishon-lezion", "kind": "home", "time": "20:15", "score": [70, 78] },
-      { "day": 6, "team": "galil-elyon", "kind": "home", "time": "13:00", "score": [101, 110] },
-      { "day": 10, "team": "rasta-vechta", "kind": "bcl", "home": true, "country": "בולגריה", "time": "19:30", "score": [85, 90] },
-      { "day": 16, "team": "hapoel-haemek", "kind": "home", "time": "20:05", "score": [87, 69] },
-      { "day": 21, "team": "maccabi-tel-aviv", "kind": "away", "time": "20:55", "score": [93, 58] }
+      { "day": 2, "team": "rishon-lezion", "kind": "home", "time": "20:15", "score": [70, 78], "recap": "https://basket.co.il/game-zone.asp?GameId=26671" },
+      { "day": 6, "team": "galil-elyon", "kind": "home", "time": "13:00", "score": [101, 110], "recap": "https://basket.co.il/game-zone.asp?GameId=26674" },
+      { "day": 10, "team": "rasta-vechta", "kind": "bcl", "home": true, "country": "בולגריה", "time": "19:30", "score": [85, 90], "recap": "https://www.championsleague.basketball/en/games/136289-HOLO-VEC" },
+      { "day": 16, "team": "hapoel-haemek", "kind": "home", "time": "20:05", "score": [87, 69], "recap": "https://basket.co.il/game-zone.asp?GameId=26685" },
+      { "day": 21, "team": "maccabi-tel-aviv", "kind": "away", "time": "20:55", "score": [93, 58], "recap": "https://basket.co.il/game-zone.asp?GameId=26691" }
     ],
     "2026-12": [
-      { "day": 5, "team": "maccabi-ramat-gan", "kind": "away", "time": "20:15", "score": [79, 98] },
-      { "day": 9, "team": "spartak-subotica", "kind": "bcl", "home": true, "country": "בולגריה", "time": "19:30", "score": [69, 75] },
-      { "day": 14, "team": "kiryat-ata", "kind": "away", "time": "20:15", "score": [87, 94] },
-      { "day": 18, "team": "maccabi-ashdod", "kind": "home", "time": "13:00", "score": [56, 58] },
+      { "day": 5, "team": "maccabi-ramat-gan", "kind": "away", "time": "20:15", "score": [79, 98], "recap": "https://basket.co.il/game-zone.asp?GameId=26696" },
+      { "day": 9, "team": "spartak-subotica", "kind": "bcl", "home": true, "country": "בולגריה", "time": "19:30", "score": [69, 75], "recap": "https://www.championsleague.basketball/en/games/136292-HOLO-SPAR" },
+      { "day": 14, "team": "kiryat-ata", "kind": "away", "time": "20:15", "score": [87, 94], "recap": "https://basket.co.il/game-zone.asp?GameId=26706" },
+      { "day": 18, "team": "maccabi-ashdod", "kind": "home", "time": "13:00", "score": [56, 58], "recap": "https://basket.co.il/game-zone.asp?GameId=26709" },
       { "day": 23, "team": "cholet", "kind": "bcl", "country": "צרפת", "time": "21:00" },
       { "day": 28, "team": "bnei-herzliya", "kind": "away", "time": "19:55" }
     ],
