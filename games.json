@@ -3,16 +3,16 @@
   "cupLegend": ["2027-01", "2027-02"],
   "months": {
     "2026-12": [
-      { "day": 5, "team": "maccabi-ramat-gan", "kind": "away" },
-      { "day": 9, "team": "spartak-subotica", "kind": "bcl" },
-      { "day": 14, "team": "kiryat-ata", "kind": "away" },
-      { "day": 18, "team": "maccabi-ashdod", "kind": "home" },
-      { "day": 23, "team": "cholet", "kind": "bcl" },
-      { "day": 28, "team": "bnei-herzliya", "kind": "away" }
+      { "day": 5, "team": "maccabi-ramat-gan", "kind": "away", "time": "20:15", "score": [79, 98] },
+      { "day": 9, "team": "spartak-subotica", "kind": "bcl", "home": true, "country": "בולגריה", "time": "19:30", "score": [69, 75] },
+      { "day": 14, "team": "kiryat-ata", "kind": "away", "time": "20:15", "score": [87, 94] },
+      { "day": 18, "team": "maccabi-ashdod", "kind": "home", "time": "13:00", "score": [56, 58] },
+      { "day": 23, "team": "cholet", "kind": "bcl", "country": "צרפת", "time": "21:00" },
+      { "day": 28, "team": "bnei-herzliya", "kind": "away", "time": "19:55" }
     ],
     "2027-01": [
-      { "day": 1, "team": "ness-ziona", "kind": "away" },
-      { "day": 9, "team": "hapoel-tel-aviv", "kind": "home" },
+      { "day": 1, "team": "ness-ziona", "kind": "away", "time": "13:00" },
+      { "day": 9, "team": "hapoel-tel-aviv", "kind": "home", "time": "19:15" },
       { "day": 17, "team": "hapoel-beer-sheva", "kind": "home", "tentative": true },
       { "day": 24, "team": "maccabi-ramat-gan", "kind": "home", "tentative": true }
     ],

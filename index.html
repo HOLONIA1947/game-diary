@@ -30,7 +30,7 @@
               border-left: 1px solid rgba(255,255,255,.85); }
   .days div:last-child { border-left: 0; }
   .grid { position: relative; z-index: 1; border-top: 1px solid rgba(255,255,255,.9); }
-  .cell { position: relative; box-sizing: border-box; min-width: 0; aspect-ratio: 5 / 4; border-left: 1px solid rgba(255,255,255,.85);
+  .cell { position: relative; box-sizing: border-box; min-width: 0; aspect-ratio: 1 / 1; border-left: 1px solid rgba(255,255,255,.85);
           border-bottom: 1px solid rgba(255,255,255,.9); }
   .cell:nth-child(7n) { border-left: 0; }
   .num { position: absolute; left: 1.35cqw; top: .7cqw; font-weight: 300; font-size: 1.9cqw; direction: ltr; }
@@ -95,6 +95,23 @@
   .pre { font-style: normal; }
   @container (max-width: 380px) { .pre { display: none; } }
 
+  /* ---------- match tile: host (right) and guest (left), result or status below ---------- */
+  .where { font-weight: 400; white-space: nowrap; }
+  .cell .where { position: absolute; right: 1.1cqw; top: 1.05cqw; font-size: 1.3cqw; line-height: 1.3; }
+  .cell .duo { position: absolute; inset: 3.3cqw .25cqw auto; display: grid; grid-template-columns: 1fr 1fr; direction: rtl; }
+  .side { text-align: center; min-width: 0; }
+  .side img { object-fit: contain; display: block; margin: 0 auto; }
+  .cell .side img { width: 5.7cqw; height: 5.4cqw; margin-bottom: .45cqw; }
+  .side b { display: block; font-weight: 400; text-wrap: balance; }
+  .cell .side b { font-size: 1cqw; line-height: 1.2; white-space: nowrap; margin: 0 -.2cqw; overflow: hidden; text-overflow: ellipsis; }
+  .res { direction: ltr; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cell .res { position: absolute; left: 0; right: 0; bottom: .6cqw; text-align: center; font-size: 2.1cqw; line-height: 1; }
+  .hour { direction: rtl; } .hour i { font-style: normal; font-weight: 400; }
+  .cell .hour { font-size: 1.7cqw; bottom: .75cqw; }
+  .cell .tbd { left: 50%; top: auto; bottom: .6cqw; transform: translateX(-50%); font-size: 1.15cqw; }
+  .home, .cup { color: #581468; }
+  .home .num { color: #581468; }
+
   /* ---------- phone: list of games instead of the 7-column grid ---------- */
   @container (max-width: 640px) {
     .days, .grid, .legend { display: none; }
@@ -129,6 +146,19 @@
   @container (max-width: 380px) {
     .row { gap: 8px; } .row .lbl { font-size: 14.5px; } .row img { width: 46px; height: 46px; }
     .row .when { flex-basis: 60px; } .row .when b { font-size: 23px; } }
+  @container (max-width: 640px) {
+    .row, .row.tent { gap: 8px; padding: 10px 10px 10px 8px; }
+    .row .when { flex: 0 0 62px; } .row .when b { font-size: 24px; } .row .when span { font-size: 12px; }
+    .row .duo { flex: 1; min-width: 0; display: grid; grid-template-columns: minmax(0,1fr) auto minmax(0,1fr); align-items: center; gap: 4px; }
+    .row .side img { width: 42px; height: 42px; margin-bottom: 4px; }
+    .row .side b { font-size: 13px; line-height: 1.15; font-weight: 500; }
+    .row .mid { min-width: 64px; text-align: center; }
+    .row .where { display: block; font-size: 12.5px; }
+    .row .res { display: block; font-size: 21px; line-height: 1.25; }
+    .row .when span { display: block; line-height: 1.3; }
+    .row .tbd { position: static; display: inline-block; transform: none; font-size: 10.5px; margin-top: 3px; }
+    .row .when .tbd { display: inline-block; font-weight: 500; font-size: 10.5px; }
+  }
 </style>
 </head>
 <body>
@@ -200,6 +230,16 @@ function label(g) {
 }
 const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
+const HOLON = ["הפועל חולון", "ff046b_8aba45ac94c44f57a8331ffd21c86d43~mv2.png"];
+const atHome = g => g.kind === "home" || g.home;
+const rival = g => TEAMS[g.team] || [g.team, ""];
+const host = g => atHome(g) ? HOLON : rival(g), guest = g => atHome(g) ? rival(g) : HOLON;
+const side = t => `<div class="side">${t[1] ? `<img src="${W + t[1]}" alt="">` : ""}<b>${esc(t[0])}</b></div>`;
+const where = g => g.kind !== "bcl" ? TAG[g.kind] : g.country ? `(ב${g.country})` : g.home ? "(בית)" : "(חוץ)";
+// "score" is [host, guest]; the host stands on the right, so the guest's points are written first
+const status = g => g.score ? `<span class="res">${g.score[1]} - ${g.score[0]}</span>`
+  : g.tentative ? `<span class="tbd">*לא סופי</span>` : g.time ? `<span class="res hour"><i>שעה </i>${g.time}</span>` : "";
+
 function render(m) {
   document.getElementById("head").style.backgroundImage = `url("${HEADER_URL}")`;
   document.getElementById("month").textContent = MONTHS[m.month - 1];
@@ -214,21 +254,15 @@ function render(m) {
   document.getElementById("grid").innerHTML = slots.map(d => {
     const g = d && byDay[d];
     if (!g) return `<div class="cell">${d ? `<span class="num">${d}</span>` : ""}</div>`;
-    const t = TEAMS[g.team] || [];
-    return `<div class="cell game ${g.kind}${g.tentative ? " tent" : ""}"><span class="num">${d}</span>` +
-           (g.tentative ? `<span class="tbd">*לא סופי</span>` : "") +
-           (t[1] ? `<img class="logo" src="${W + t[1]}" alt="">` : "") +
-           `<div class="lbl">${esc(label(g))}</div></div>`;
+    return `<div class="cell game ${g.kind}"><span class="num">${d}</span><span class="where">${esc(where(g))}</span>` +
+           `<div class="duo">${side(host(g))}${side(guest(g))}</div>${status(g)}</div>`;
   }).join("");
 
   const games = [...m.games].sort((a, b) => a.day - b.day);
   document.getElementById("list").innerHTML = games.length ? games.map(g => {
-    const t = TEAMS[g.team] || [];
     const dow = DAYS[new Date(m.year, m.month - 1, g.day).getDay()];
-    return `<div class="row ${g.kind}${g.tentative ? " tent" : ""}">` +
-           (g.tentative ? `<span class="tbd">*לא סופי</span>` : "") +
-           `<div class="when"><b>${g.day}.${m.month}</b><span>יום ${dow}</span></div>` +
-           (t[1] ? `<img src="${W + t[1]}" alt="">` : "") + `<div class="lbl">${esc(label(g))}</div></div>`;
+    return `<div class="row ${g.kind}"><div class="when"><b>${g.day}.${m.month}</b><span>יום ${dow}</span>${g.score ? "" : g.tentative ? `<span class="tbd">*לא סופי</span>` : g.time ? `<span>${g.time}</span>` : ""}</div>` +
+           `<div class="duo">${side(host(g))}<div class="mid"><span class="where">${esc(where(g))}</span><span class="res">${g.score ? `${g.score[1]} - ${g.score[0]}` : "--:--"}</span></div>${side(guest(g))}</div></div>`;
   }).join("") : `<div class="empty">אין משחקים החודש</div>`;
 
   fitLabels();
