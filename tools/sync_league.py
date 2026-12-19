@@ -32,7 +32,8 @@ WINNER_TEAMS = {
 BCL_URL = "https://www.championsleague.basketball/en/games"
 BCL_HOLON = "Hapoel Maoz Daniel Holon"
 BCL_TEAMS = {"Cholet Basket": "cholet", "KK Spartak Subotica": "spartak-subotica",
-             "RASTA Vechta Sport-Marketing GmbH": "rasta-vechta"}
+             "RASTA Vechta Sport-Marketing GmbH": "rasta-vechta",
+             "Pallacanestro Reggiana": "reggio-emilia", "BC Juventus Utena": "juventus-utena"}
 COUNTRIES = {
     "ISR": "ישראל", "BUL": "בולגריה", "SRB": "סרביה", "FRA": "צרפת", "GER": "גרמניה", "GRE": "יוון",
     "TUR": "טורקיה", "ESP": "ספרד", "ITA": "איטליה", "LTU": "ליטא", "CZE": "צ׳כיה", "POL": "פולין",
@@ -94,7 +95,7 @@ def winner_games(page, now):
 
 def bcl_games(page):
     text = "".join(json.loads(f'"{m}"') for m in re.findall(r'self\.__next_f\.push\(\[1,"(.*?)"\]\)', page, re.S))
-    out, seen = [], set()
+    out, seen, wins = [], set(), {}
     for m in re.finditer(r'\{"gameId":\d+', text):
         g = json.JSONDecoder().raw_decode(text[m.start():])[0]
         a, b = (g.get("teamA") or {}), (g.get("teamB") or {})
@@ -102,6 +103,8 @@ def bcl_games(page):
         if BCL_HOLON not in names or not all(names) or g["gameId"] in seen:
             continue
         seen.add(g["gameId"])
+        if g["gameDateTimeUTC"] < "2000":      # known opponent, date not set yet (year 0001)
+            continue
         home = names[0] == BCL_HOLON
         start = datetime.fromisoformat(g["gameDateTimeUTC"]).replace(tzinfo=timezone.utc).astimezone(ISRAEL)
         rival = names[1] if home else names[0]
@@ -116,10 +119,16 @@ def bcl_games(page):
             item["tentative"] = True
         if g.get("gameResultStatusCode") == "VALID" and not g.get("isLive"):
             item["score"] = [g["teamAScore"], g["teamBScore"]]
-        out.append((start.strftime("%Y-%m"), item))
+        series = (rival, (g.get("round") or {}).get("roundCode"))
+        if series[1] in ("Play-ins", "QF") and "score" in item:
+            k = series + (g["teamAScore"] > g["teamBScore"],) if home else series + (g["teamBScore"] > g["teamAScore"],)
+            wins[k] = wins.get(k, 0) + 1
+        out.append((start.strftime("%Y-%m"), item, series))
     if len(out) < 6:                           # the group stage alone is 6 games
         raise SourceError(f"Champions League: only {len(out)} Holon games on the page")
-    return out
+    # best of 3: a third game that is no longer needed is dropped
+    over = {k[:2] for k, n in wins.items() if n >= 2}
+    return [(m, item) for m, item, series in out if "score" in item or series not in over]
 
 
 def merge(data, games, kinds):
