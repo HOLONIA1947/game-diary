@@ -1,0 +1,408 @@
+<!DOCTYPE html>
+<html lang="he">
+<head>
+<meta name="robots" content="noindex">
+<title>Hapoel Holon – Purple Calendar</title>
+<!-- GAME DIARY – Purple Calendar. Games data: games.json. Shown month: ?m=YYYY-MM, else games.json "show" ("auto" = this month). -->
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Oswald:wght@300&family=Heebo:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  html, body { margin: 0; padding: 0; background: #130620; }
+  .cal { container-type: inline-size; font-family: 'Heebo', sans-serif; color: #fff;
+         background: linear-gradient(#130620 0%, #170a25 30%, #2a1731 65%, #261528 100%); overflow: hidden; }
+  .head { position: relative; aspect-ratio: 1800 / 948; background: #3a1d52 center top / cover no-repeat; }
+  .head::after { content: ""; position: absolute; inset: auto 0 0 0; height: 12%;
+                 background: linear-gradient(transparent, #130620); }
+  .title { position: absolute; left: 3.6cqw; bottom: 36.2%; }
+  .month { margin: 0; font-family: 'Oswald', sans-serif;
+           font-weight: 300; font-size: 13.4cqw; line-height: .78; letter-spacing: -.1cqw; }
+  /* one-line subtitle strip just above the day names */
+  .strap { position: absolute; z-index: 1; left: 3.8cqw; right: 3.2cqw; bottom: 5.6cqw; display: flex; direction: ltr;
+           justify-content: space-between; align-items: baseline; font: 300 1.55cqw 'Heebo', sans-serif;
+           letter-spacing: .42em; color: #fff; text-transform: uppercase; white-space: nowrap; }
+  .strap .pc { flex: 0 0 42%; } .strap .pc b { font-weight: 300; color: #f2e600; }
+  .strap .tags { flex: 1; display: flex; justify-content: space-between; }
+  .days, .grid { direction: rtl; display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); margin: 0 1.55cqw 0 3.35cqw; }
+  .days { position: relative; margin-top: -4cqw; height: 4cqw; z-index: 1; }
+  .days div { box-sizing: border-box; height: 4cqw; }
+  .days div { text-align: center; font-weight: 300; font-size: 3.1cqw; line-height: 1; padding-bottom: .9cqw;
+              border-left: 1px solid rgba(255,255,255,.85); }
+  .days div:last-child { border-left: 0; }
+  .grid { position: relative; z-index: 1; border-top: 1px solid rgba(255,255,255,.9); }
+  .cell { position: relative; box-sizing: border-box; min-width: 0; aspect-ratio: 1 / 1; border-left: 1px solid rgba(255,255,255,.85);
+          border-bottom: 1px solid rgba(255,255,255,.9); }
+  .cell:nth-child(7n) { border-left: 0; }
+  .num { position: absolute; left: 1.35cqw; top: .7cqw; font-weight: 300; font-size: 1.9cqw; direction: ltr; }
+  .cell.game .logo { position: absolute; right: .9cqw; top: .65cqw; width: 7.8cqw; height: 7cqw;
+                     object-fit: contain; object-position: center; }
+  .cell.game .lbl { position: absolute; left: 0; right: 0; bottom: .65cqw; text-align: center; font-weight: 400;
+                    font-size: 1.8cqw; line-height: 1.15; padding: 0 .3cqw; white-space: nowrap; }
+  .away { background: linear-gradient(90deg, #7826a4, #5f2d93); }
+  .home { background: linear-gradient(90deg, #e0ba25, #d8dd25); }
+  .home .lbl { color: #581468; }
+  .bcl  { background: linear-gradient(90deg, #37a6a8, #057482); }
+  .cup  { background: linear-gradient(90deg, #ffffff, #e9e3ef); }
+  .cup .lbl, .cup .num { color: #581468; }
+  .foot { display: flex; justify-content: space-between; align-items: center; direction: ltr;
+          padding: 3.2cqw 1.6cqw 3.4cqw 3.6cqw; }
+  .brand b { display: block; font-weight: 300; font-size: 2.9cqw; letter-spacing: 1.55cqw; }
+  .brand span { display: block; font-weight: 300; font-size: 2.6cqw; margin-top: .6cqw; }
+  .legend { direction: rtl; display: grid; gap: .45cqw; }
+  .legend div { display: flex; align-items: center; gap: 1cqw; font-weight: 300; font-size: 2.1cqw; line-height: 1.25; }
+  .legend .lg-cup { display: none; }
+  .legend.with-cup .lg-cup { display: flex; }
+  .legend i { width: 2.1cqw; height: 2.1cqw; border: .12cqw solid #fff; }
+  .list { display: none; }
+  /* ---------- month navigation banner ---------- */
+  .nav { position: relative; direction: rtl; display: flex; align-items: center; justify-content: space-between;
+         gap: 1.5cqw; padding: 1.3cqw 3cqw; background: linear-gradient(180deg, #1d0b30, #130620); }
+  .nav::after { content: ""; position: absolute; inset: auto 8% 0 8%; height: 1px;
+                background: linear-gradient(90deg, transparent, #f2e600 50%, transparent); opacity: .55; }
+  .step { display: flex; align-items: center; gap: 1.1cqw; background: none; border: 0; padding: 0; cursor: pointer;
+          color: #fff; font: 300 1.75cqw 'Heebo', sans-serif; letter-spacing: .05em; }
+  .step .ball { position: relative; display: grid; place-items: center; width: 4.4cqw; height: 4.4cqw; border-radius: 50%;
+                border: 1.5px solid #f2e600; background: radial-gradient(circle at 35% 30%, #5b2585, #2a0f45 70%);
+                box-shadow: 0 0 0 0 rgba(242,230,0,.0); transition: background .25s, box-shadow .25s, transform .25s; }
+  .step .ball svg { position: absolute; inset: 0; width: 100%; height: 100%; }
+  .step .seams { fill: none; stroke: #f2e600; stroke-width: 1.2; opacity: .28; transition: transform .45s, opacity .25s;
+                 transform-origin: 50% 50%; }
+  .step .chev { fill: none; stroke: #f2e600; stroke-width: 3; stroke-linecap: round; stroke-linejoin: round;
+                transition: stroke .25s, transform .25s; }
+  .step:hover .ball, .step:focus-visible .ball { background: #f2e600; box-shadow: 0 0 1.6cqw rgba(242,230,0,.45); }
+  .step:hover .chev, .step:focus-visible .chev { stroke: #3a0f5a; }
+  .step:hover .seams { stroke: #3a0f5a; opacity: .35; transform: rotate(90deg); }
+  .step.prev:hover .chev { transform: translateX(1.5px); }
+  .step.next:hover .chev { transform: translateX(-1.5px); }
+  .step:active .ball { transform: scale(.92); }
+  .step:focus { outline: none; }
+  .step[disabled] { opacity: .28; cursor: default; pointer-events: none; }
+  .chips { display: flex; gap: .4cqw; direction: rtl; }
+  .chip { background: none; border: 0; cursor: pointer; color: rgba(255,255,255,.55); padding: .5cqw .9cqw;
+          font: 400 1.75cqw 'Heebo', sans-serif; letter-spacing: .02em; position: relative; transition: color .2s; }
+  .chip:hover { color: #fff; }
+  .chip.on { color: #f2e600; }
+  .chip.on::after { content: ""; position: absolute; left: 50%; bottom: 0; width: .55cqw; height: .55cqw;
+                    border-radius: 50%; background: #f2e600; transform: translateX(-50%); }
+  .nowhe { display: none; font-weight: 400; }
+  /* ---------- "*לא סופי" – date not final (games.json: "tentative": true) ---------- */
+  .tbd { position: absolute; z-index: 2; white-space: nowrap; color: #ff9a2e; font: 500 1.05cqw 'Heebo', sans-serif;
+         background: rgba(22, 5, 38, .72); border-radius: 999px; padding: .12cqw .6cqw .18cqw; line-height: 1.25; }
+  /* desktop: small pill under the date number */
+  .cell .tbd { left: 1cqw; top: 3.3cqw; font-size: 1cqw; }
+  .pre { font-style: normal; }
+  @container (max-width: 380px) { .pre { display: none; } }
+  /* ---------- match tile: host (right) and guest (left), result or status below ---------- */
+  .where { font-weight: 400; white-space: nowrap; }
+  .cell .where { position: absolute; right: 1.1cqw; top: 1.05cqw; font-size: 1.3cqw; line-height: 1.3; }
+  .cell .duo { position: absolute; inset: 3.3cqw .25cqw auto; display: grid; grid-template-columns: 1fr 1fr; direction: rtl; }
+  .side { text-align: center; min-width: 0; }
+  .side img { object-fit: contain; display: block; margin: 0 auto; }
+  .cell .side img { width: 5.7cqw; height: 5.4cqw; margin-bottom: .45cqw; }
+  .side b { display: block; font-weight: 400; text-wrap: balance; }
+  .cell .side b { font-size: 1cqw; line-height: 1.2; white-space: nowrap; margin: 0 -.2cqw; overflow: hidden; text-overflow: ellipsis; }
+  .res { direction: ltr; font-weight: 500; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .cell .res { position: absolute; left: 0; right: 0; bottom: .6cqw; text-align: center; font-size: 2.1cqw; line-height: 1; }
+  .hour { direction: rtl; } .hour i { font-style: normal; font-weight: 400; }
+  .cell .hour { font-size: 1.7cqw; bottom: .75cqw; }
+  .cell .tbd { left: 50%; top: auto; bottom: .6cqw; transform: translateX(-50%); font-size: 1.15cqw; }
+  /* tickets: grey see-through layer with a button, on hover / keyboard focus */
+  .buy { text-decoration: none; white-space: nowrap; font-weight: 500; color: #3a0b4d; background: #f2e600; border-radius: 999px; }
+  .cell .veil { position: absolute; inset: 0; z-index: 3; display: grid; place-items: center; text-decoration: none;
+                background: rgba(70, 70, 78, .66); opacity: 0; transition: opacity .18s; }
+  .cell .veil:hover, .cell .veil:focus-visible { opacity: 1; }
+  .cell .buy { font-size: 1.32cqw; line-height: 1; padding: .75cqw 1.05cqw .8cqw; box-shadow: 0 .3cqw .9cqw rgba(0,0,0,.35);
+               transform: scale(.94); transition: transform .18s; }
+  .cell .veil:hover .buy { transform: none; }
+  .cell .veil.soon { cursor: default; }
+  .cell .veil.soon .buy { color: #fff; background: #6b1f87; }       /* not on sale yet: not a link */
+  .tick { position: absolute; left: 4.15cqw; top: 1.2cqw; width: 1.75cqw; transform: rotate(-12deg); }
+  .home, .cup { color: #581468; }
+  .home .num { color: #581468; }
+  /* ---------- phone: list of games instead of the 7-column grid ---------- */
+  @container (max-width: 640px) {
+    .days, .grid, .legend { display: none; }
+    .strap { bottom: 5%; font-size: 12px; } .strap .tags { display: none; }
+    .list { display: grid; grid-template-columns: minmax(0, 1fr); gap: 8px; padding: 18px 14px 6px; direction: rtl; }
+    .empty { text-align: center; font-weight: 300; font-size: 18px; opacity: .8; padding: 10px; }
+    .foot { padding: 16px 16px 14px; justify-content: center; text-align: center; }
+    .brand b { padding-left: 8px; }   /* balance the trailing letter-spacing so it centres */
+    .brand b { font-size: 16px; letter-spacing: 8px; } .brand span { font-size: 14px; margin-top: 4px; }
+    .nav { padding: 10px 12px; gap: 8px; }
+    .chips { display: none; }
+    .nowhe { display: block; font-size: 16px; white-space: nowrap; }
+    .step { font-size: 12.5px; gap: 6px; white-space: nowrap; }
+    .step .ball { flex: 0 0 auto; width: 34px; height: 34px; }
+  }
+  /* quiet phone list */
+  .gm { display: flex; align-items: stretch; border-radius: 12px; padding: 10px 14px 9px 0; min-width: 0; color: #fff; }
+  .gm.home, .gm.cup { color: #581468; }
+  .gm.away { background: linear-gradient(90deg, #a54fdc 0%, #7a2fb0 45%, #3e1266 100%); }
+  .gm .info { flex: 1; min-width: 0; padding-left: 10px; }
+  .gm .top { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: 11.5px; line-height: 1.2; margin-bottom: 5px; white-space: nowrap; }
+  .gm .dt b { font-size: 14px; font-weight: 600; font-variant-numeric: tabular-nums; margin-left: 3px; } .gm .lg { opacity: .85; min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+  .gm .tm { display: flex; align-items: center; gap: 8px; height: 23px; font-size: 14.5px; }
+  .gm .tm img, .gm .tm i { width: 21px; height: 21px; object-fit: contain; flex: 0 0 auto; }
+  .gm .tm b { flex: 1; min-width: 0; font-weight: 500; white-space: nowrap; }
+  .gm .pts { font-weight: 600; font-size: 15.5px; font-variant-numeric: tabular-nums; }
+  .gm .win { width: 8px; font-size: 13px; line-height: 1; margin-right: -3px; }
+  .gm .lose b, .gm .lose .pts { font-weight: 400; opacity: .78; }
+  .gm .act { flex: 0 0 88px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 6px; border-right: 1px solid rgba(255,255,255,.28); }
+  .gm.home .act, .gm.cup .act { border-color: rgba(88,20,104,.25); }
+  .gm .pill { position: relative; box-sizing: border-box; min-width: 64px; text-align: center; font-size: 12px; line-height: 1; font-weight: 500; padding: 6px 8px 7px; border-radius: 7px; text-decoration: none; white-space: nowrap; }
+  .gm a.pill::after { content: ""; position: absolute; inset: -9px -10px; }
+  .gm .pill { background: rgba(255,255,255,.22); color: inherit; }
+  .gm.home .pill, .gm.cup .pill { background: rgba(88,20,104,.13); }
+  .gm .tix.tix { background: #f2e600; color: #3a0b4d; } .gm.home .tix.tix, .gm.cup .tix.tix { background: #6b1f87; color: #fff; }
+  @container (max-width: 350px) { .gm { padding-right: 11px; } .gm .act { flex-basis: 76px; } .gm .info { padding-left: 8px; } .gm .top { font-size: 10.5px; gap: 5px; } .gm .dt b { font-size: 13px; } .gm .pill { min-width: 60px; } }
+  /* phone: the games scroll inside a fixed area, three and a half cards high */
+  @container (max-width: 640px) {
+    .list { height: 330px; margin-top: 16px; padding: 0 14px; box-sizing: border-box; overflow-y: auto; align-content: safe center; scrollbar-width: none;
+            --up: 0px; --down: 0px; -webkit-mask: linear-gradient(#0000, #000 var(--up), #000 calc(100% - var(--down)), #0000); mask: linear-gradient(#0000, #000 var(--up), #000 calc(100% - var(--down)), #0000); }
+    .list::-webkit-scrollbar { display: none; }
+    .list.up { --up: 34px; } .list.down { --down: 34px; }
+  }
+</style>
+</head>
+<body>
+
+<div class="cal" id="cal">
+  <nav class="nav" aria-label="ניווט בין חודשים">
+    <button class="step prev" id="prev" type="button" aria-label="לחודש הקודם">
+      <span><i class="pre">לחודש </i>הקודם</span>
+      <span class="ball"><svg viewBox="0 0 40 40" aria-hidden="true">
+        <g class="seams"><path d="M20 1v38M1 20h38"/><path d="M7 6c6 5 6 23 0 28M33 6c-6 5-6 23 0 28"/></g>
+        <path class="chev" d="M17 13l7 7-7 7"/></svg></span>
+    </button>
+    <div class="chips" id="chips"></div>
+    <div class="nowhe" id="nowhe"></div>
+    <button class="step next" id="next" type="button" aria-label="לחודש הבא">
+      <span class="ball"><svg viewBox="0 0 40 40" aria-hidden="true">
+        <g class="seams"><path d="M20 1v38M1 20h38"/><path d="M7 6c6 5 6 23 0 28M33 6c-6 5-6 23 0 28"/></g>
+        <path class="chev" d="M23 13l-7 7 7 7"/></svg></span>
+      <span><i class="pre">לחודש </i>הבא</span>
+    </button>
+  </nav>
+  <div class="head" id="head"><div class="title"><h1 class="month" id="month"></h1></div>
+    <div class="strap"><span class="pc"><b>PURPLE</b> CALENDAR</span><span class="tags"><span>GAMES</span><span>DATES</span><span>COUNTRIES</span></span></div></div>
+  <div class="days" id="days"></div>
+  <div class="grid" id="grid"></div>
+  <div class="list" id="list"></div>
+  <div class="foot">
+    <div class="brand"><b>HOLONIA</b><span>SEASON 26-27</span></div>
+    <div class="legend" id="legend">
+      <div><i style="background:#39a9aa"></i>משחק ליגת האלופות</div>
+      <div><i style="background:#e1c615"></i>משחק בית בהיכל הטוטו</div>
+      <div><i style="background:#b505bf"></i>משחק חוץ</div>
+      <div class="lg-cup"><i style="background:#ffffff"></i>משחק גביע</div>
+    </div>
+  </div>
+</div>
+
+<script>
+/* Header image and games live next to this file (GitHub Pages). */
+const HEADER_URL = "calendar-header-clean.jpg";
+
+const W = "https://static.wixstatic.com/media/";
+const TEAMS = {
+  "maccabi-tel-aviv":  ["מכבי ת״א",        "ff046b_7fdd4b05e4c04d90927317fa491960db~mv2.png"],
+  "hapoel-tel-aviv":   ["הפועל ת״א",       "ff046b_ba2a3183f464493cab46d3be94dd9db8~mv2.png"],
+  "hapoel-jerusalem":  ["הפועל י-ם",       "ff046b_b5bd2e7e59a840e69bb733a5ec5f4279~mv2.png"],
+  "hapoel-beer-sheva": ["הפועל ב״ש",       "ff046b_abbdabb66d5c466eb739e665b8b0fcd3~mv2.png"],
+  "maccabi-ramat-gan": ["מכבי ר״ג",        "ff046b_e027580009d2480384196d9224f87afd~mv2.png"],
+  "ness-ziona":        ["עירוני נס ציונה", "ff046b_4445de6618e54304adf168671bd018f8~mv2.png"],
+  "kiryat-ata":        ["עירוני קרית אתא", "ff046b_226817052f5c4672909ceb3994864cfd~mv2.png"],
+  "hapoel-eilat":      ["הפועל אילת",      "ff046b_ac5cf5afb1c9441aab3dd6d1fba7d075~mv2.png"],
+  "rishon-lezion":     ["מכבי ראשל״צ",     "ff046b_fd5d886179c6412b80509e620e09efe6~mv2.png"],
+  "galil-elyon":       ["גליל עליון",      "ff046b_8c45c81a81234355ad1519fd05a4c8cf~mv2.png"],
+  "hapoel-haemek":     ["הפועל העמק",      "ff046b_244ba790004d421aa64348ff062c26fb~mv2.png"],
+  "maccabi-ashdod":    ["מכבי אשדוד",      "ff046b_6e2b84f74cdf41a094d30f07ef5ff4be~mv2.png"],
+  "bnei-herzliya":     ["בני הרצליה",      "ff046b_4d8ce263301940a0b678986989b7e04d~mv2.png"],
+  "elitzur-netanya":   ["אליצור נתניה",    "ff046b_1a2996e6f547496b93ac6dfdbe211f5d~mv2.png"],
+  "cholet":            ["שולה",            "ff046b_45867eb142864a8ebd345c7e6b7d41a0~mv2.png", "צרפת"],
+  "spartak-subotica":  ["ס.סובוטיצה",      "ff046b_c57b714bf5644b6e8fe9de5130850377~mv2.png", "סרביה"],
+  "rasta-vechta":      ["רסטה ואכטה",      "ff046b_89bd1af650154e8892fda6262bfec41c~mv2.png", "גרמניה"],
+  "reggio-emilia":     ["רג׳יו אמיליה",    "ff046b_15b3f8dde82a4d45977d915c9f10e115~mv2.png", "איטליה"],
+  "juventus-utena":    ["יובנטוס אוטנה",   "ff046b_abd72b252eed4be9b40c7713e4b3db43~mv2.png", "ליטא"],
+};
+const DAYS = ["ראשון","שני","שלישי","רביעי","חמישי","שישי","שבת"];
+const MONTHS = ["JANUARY","FEBRUARY","MARCH","APRIL","MAY","JUNE","JULY","AUGUST","SEPTEMBER","OCTOBER","NOVEMBER","DECEMBER"];
+const TAG = { home: "(בית)", away: "(חוץ)", cup: "(גביע)" };
+
+function label(g) {
+  const t = TEAMS[g.team] || [g.team, ""];
+  return `${t[0]} ${g.kind === "bcl" ? (t[2] ? `(ב${t[2]})` : "") : TAG[g.kind]}`.trim();
+}
+const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const HOLON = ["הפועל חולון", "ff046b_8aba45ac94c44f57a8331ffd21c86d43~mv2.png"];
+const TICKET = `<svg class="tick" viewBox="0 0 24 16" aria-hidden="true"><path fill="currentColor" d="M2 0h20a2 2 0 0 1 2 2v3.2a2.8 2.8 0 0 0 0 5.6V14a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-3.2a2.8 2.8 0 0 0 0-5.6V2a2 2 0 0 1 2-2zm13.2 2.6v2h1.6v-2zm0 4.4v2h1.6V7zm0 4.4v2h1.6v-2z"/></svg>`;
+const link = g => g.score ? g.recap : g.tickets;      // finished: match report, upcoming: tickets
+// no link: Champions League shows the host country, other upcoming games "coming soon"
+const note = g => g.score ? "" : g.kind === "bcl" ? (g.country ? "ב" + g.country : "") : g.soon ? "לרכישה בקרוב" : "";
+const atHome = g => g.kind === "home" || !!g.home;
+const rival = g => TEAMS[g.team] || [g.team, ""];
+const host = g => atHome(g) ? HOLON : rival(g), guest = g => atHome(g) ? rival(g) : HOLON;
+const side = t => `<div class="side">${t[1] ? `<img src="${W + t[1]}" alt="">` : ""}<b>${esc(t[0])}</b></div>`;
+const where = g => g.kind !== "bcl" ? TAG[g.kind] : g.country ? `(ב${g.country})` : g.home ? "(בית)" : "(חוץ)";
+// "score" is [host, guest]; the host stands on the right, so the guest's points are written first
+const status = g => g.score ? `<span class="res">${g.score[1]} - ${g.score[0]}</span>`
+  : g.tentative ? `<span class="tbd">*לא סופי</span>` : g.time ? `<span class="res hour"><i>שעה </i>${g.time}</span>` : "";
+
+function render(m) {
+  document.getElementById("head").style.backgroundImage = `url("${HEADER_URL}")`;
+  document.getElementById("month").textContent = MONTHS[m.month - 1];
+  document.getElementById("days").innerHTML = DAYS.map(d => `<div>${d}</div>`).join("");
+
+  const first = new Date(m.year, m.month - 1, 1).getDay();       // 0 = Sunday
+  const n = new Date(m.year, m.month, 0).getDate();
+  const byDay = Object.fromEntries(m.games.map(g => [g.day, g]));
+  const slots = Array(35).fill(null);
+  for (let d = 1; d <= n; d++) { let i = first + d - 1; if (i >= 35) i -= 35; slots[i] = d; }  // 6th week wraps to row 1
+
+  document.getElementById("grid").innerHTML = slots.map(d => {
+    const g = d && byDay[d];
+    if (!g) return `<div class="cell">${d ? `<span class="num">${d}</span>` : ""}</div>`;
+    return `<div class="cell game ${g.kind}"><span class="num">${d}</span><span class="where">${esc(where(g))}</span>` +
+           `<div class="duo">${side(host(g))}${side(guest(g))}</div>${status(g)}${g.tickets ? TICKET : ""}${link(g) ? `<a class="veil" href="${esc(link(g))}" target="_blank" rel="noopener"><span class="buy">${g.score ? "לסיכום המשחק" : "לרכישת כרטיסים"}</span></a>` : note(g) ? `<div class="veil soon"><span class="buy">${esc(note(g))}</span></div>` : ""}</div>`;
+  }).join("");
+
+  const games = [...m.games].sort((a, b) => a.day - b.day);
+  document.getElementById("list").innerHTML = games.length ? games.map(g => {
+    const dow = DAYS[new Date(m.year, m.month - 1, g.day).getDay()];
+    const [h, v] = g.score || [];
+    const team = (t, pts, won) => {
+      const lose = g.score && !won, [name, logo] = t;
+      return `<div class="tm${lose ? " lose" : ""}">${logo ? `<img src="${W + logo}" alt="">` : "<i></i>"}<b>${esc(name)}</b>${g.score ? `<span class="pts">${pts}</span><span class="win">${won ? "◂" : ""}</span>` : ""}</div>`;
+    };
+    const act = g.score ? (g.recap ? `<a class="pill" href="${esc(g.recap)}" target="_blank" rel="noopener">+ לסיכום</a>` : "")
+      : (g.time && !g.tentative ? `<span class="pill">${g.time}</span>` : "") +
+        (g.tickets ? `<a class="pill tix" href="${esc(g.tickets)}" target="_blank" rel="noopener">לכרטיסים</a>` : note(g) ? `<span class="pill">${g.kind === "bcl" ? esc(note(g)) : "בקרוב"}</span>` : "");
+    const league = g.kind === "bcl" ? "ליגת האלופות" : g.kind === "cup" ? "גביע" : "ליגת ווינר";
+    return `<div class="gm ${g.kind}"><div class="info"><div class="top"><span class="dt"><b>${g.day}.${m.month}</b> יום ${dow}${!g.score && (g.tentative || !g.time) ? " (לא סופי)" : ""}</span><span class="lg">${league}${g.kind === "bcl" && note(g) ? "" : " · " + esc(where(g).replace(/[()]/g, ""))}</span></div>` +
+           team(host(g), h, h > v) + team(guest(g), v, v > h) + `</div><div class="act">${act}</div></div>`;
+  }).join("") : `<div class="empty">אין משחקים החודש</div>`;
+
+  fitLabels();
+  // open on the next game, with the one before it peeking out above
+  const list = document.getElementById("list"), key = `${m.year}-${String(m.month).padStart(2, "0")}`, now = new Date();
+  const i = games.findIndex(g => !g.score && !started(key, g, now, 150)), card = list.children[i];
+  if (shown !== key) {
+    list.scrollTop = 0;
+    if (i > 0) list.scrollTop = card.getBoundingClientRect().top - list.getBoundingClientRect().top - 42;
+    shown = key;
+  }
+  edges();
+}
+let shown;                                     // month on screen: a redraw of the same month keeps the scroll position
+function edges() {                             // fade an edge only when there is more to see past it
+  const l = document.getElementById("list");
+  l.classList.toggle("up", l.scrollTop > 4);
+  l.classList.toggle("down", l.scrollTop + l.clientHeight < l.scrollHeight - 4);
+}
+document.getElementById("list").addEventListener("scroll", edges, { passive: true });
+
+// shrink long team names so they stay on one line inside their tile
+function fitLabels() {
+  document.querySelectorAll(".cell .lbl").forEach(el => {
+    el.style.fontSize = "";
+    let size = parseFloat(getComputedStyle(el).fontSize);
+    while (el.scrollWidth > el.clientWidth && size > 6) el.style.fontSize = (size -= 0.5) + "px";
+  });
+}
+addEventListener("resize", fitLabels);
+document.fonts && document.fonts.ready.then(fitLabels);
+
+// later: a Velo page script can send {year, month, games} with postMessage to update the calendar from the CMS
+addEventListener("message", e => { if (e.data && Array.isArray(e.data.games)) render(e.data); });
+
+// ---------- month paging (season months come from games.json "months") ----------
+const HE_MONTHS = ["ינואר","פברואר","מרץ","אפריל","מאי","יוני","יולי","אוגוסט","ספטמבר","אוקטובר","נובמבר","דצמבר"];
+const HE_SHORT  = ["ינו׳","פבר׳","מרץ","אפר׳","מאי","יוני","יולי","אוג׳","ספט׳","אוק׳","נוב׳","דצמ׳"];
+let DATA = null, KEYS = [], idx = 0;
+
+function show(i, dir) {
+  idx = Math.max(0, Math.min(KEYS.length - 1, i));
+  const key = KEYS[idx], [year, month] = key.split("-").map(Number);
+  render({ year, month, games: DATA.months[key] || [] });
+  document.getElementById("legend").classList.toggle("with-cup",
+    (DATA.cupLegend || []).includes(key) || (DATA.months[key] || []).some(g => g.kind === "cup"));
+  document.getElementById("prev").disabled = idx === 0;
+  document.getElementById("next").disabled = idx === KEYS.length - 1;
+  document.getElementById("nowhe").textContent = `${HE_MONTHS[month - 1]} ${year}`;
+  document.querySelectorAll(".chip").forEach((c, j) => c.classList.toggle("on", j === idx));
+  try { history.replaceState(null, "", "?m=" + key); } catch (e) {}
+  if (dir) {                                   // slide in from the side we are moving to (RTL: next comes from the left)
+    const from = dir > 0 ? -24 : 24;
+    ["head", "grid", "list"].forEach(id => document.getElementById(id).animate(
+      [{ opacity: 0, transform: `translateX(${from}px)` }, { opacity: 1, transform: "none" }],
+      { duration: 320, easing: "cubic-bezier(.2,.7,.2,1)" }));
+  }
+}
+
+// "auto" start month: the first month that still has a game to play; after the season, the last month with games.
+// A game is over once it has a score, 2.5 hours after its hour, or (hour unknown) when its day has passed. Israel time.
+function autoMonth(now = new Date()) {
+  return KEYS.find(k => DATA.months[k].some(g => !g.score && !started(k, g, now, 150))) ||
+         [...KEYS].reverse().find(k => DATA.months[k].length) || KEYS[0];
+}
+// has this game started (plus "extra" minutes)? Hour unknown: when its day has passed. Israel time.
+function started(key, g, now, extra = 0) {
+  const [Y, M, D, h, mi] = now.toLocaleString("sv-SE", { timeZone: "Asia/Jerusalem" }).match(/\d+/g).map(Number);
+  const [y, m] = key.split("-").map(Number), [gh, gm] = g.time ? g.time.split(":").map(Number) : [24, 0];
+  return Date.UTC(Y, M - 1, D, h, mi) >= Date.UTC(y, m - 1, g.day, gh, gm) + (g.time ? extra * 60000 : 0);
+}
+
+// ---------- ticket links: read from the homepage banner (its GAMES list), so a link is entered only there ----------
+const BANNER_URL = "/next-game/next-game-strip.html";
+const BANNER_NAMES = {                          // team names as the banner writes them
+  "maccabi-tel-aviv": "מכבי תל אביב", "hapoel-tel-aviv": "הפועל תל אביב", "hapoel-jerusalem": "הפועל ירושלים",
+  "hapoel-beer-sheva": "הפועל באר שבע", "maccabi-ramat-gan": "מכבי רמת גן", "ness-ziona": "עירוני נס ציונה",
+  "kiryat-ata": "עירוני קריית אתא", "hapoel-eilat": "הפועל אילת", "rishon-lezion": "מכבי ראשון לציון",
+  "galil-elyon": "הפועל גליל עליון", "hapoel-haemek": "הפועל העמק", "maccabi-ashdod": "מכבי אשדוד",
+  "bnei-herzliya": "בני הרצליה", "elitzur-netanya": "אליצור נתניה", "cholet": "שולה",
+  "spartak-subotica": "ספארטק סובוטיצה", "rasta-vechta": "ראסטה וכטה",
+  "reggio-emilia": "רגיו אמיליה", "juventus-utena": "יובנטוס אוטנה",
+};
+const letters = t => t.replace(/[^א-ת]/g, "");
+function addTickets(html, now = new Date()) {
+  const list = (html.match(/const GAMES\s*=\s*\[([\s\S]*?)\n\];/) || [])[1] || "";
+  for (const item of list.replace(/^\s*\/\/.*$/gm, "").split(/\{\s*(?=date\s*:)/)) {
+    const get = k => (item.match(new RegExp(k + '\\s*:\\s*"([^"]*)"')) || [])[1];
+    const url = get("ticketsUrl"), date = get("date"), team = get("opponent"), home = /home\s*:\s*true/.test(item);
+    if (!date || !team || !/^https:\/\//.test(url || "")) continue;
+    for (const k of KEYS) for (const g of DATA.months[k]) {
+      const days = Math.abs(Date.parse(`${k}-${String(g.day).padStart(2, "0")}`) - Date.parse(date.slice(0, 10))) / 864e5;
+      if (days <= 10 && atHome(g) === home && letters(BANNER_NAMES[g.team] || g.team) === letters(team) &&
+          !g.score && !started(k, g, now)) g.tickets = url;
+    }
+  }
+  // upcoming league/cup games without a link yet. Not Champions League: no ticket sales there
+  if (list) for (const k of KEYS) for (const g of DATA.months[k])
+    g.soon = g.kind !== "bcl" && !g.tickets && !g.score && !started(k, g, now);
+}
+
+// start month: ?m=YYYY-MM, else games.json "show" ("auto" or a month)
+async function load() {
+  DATA = await fetch("games.json?v=" + Date.now(), { cache: "no-store" }).then(r => r.json());
+  KEYS = Object.keys(DATA.months).sort();
+  document.getElementById("chips").innerHTML = KEYS.map((k, j) =>
+    `<button class="chip" type="button" data-i="${j}">${HE_SHORT[+k.slice(5) - 1]}</button>`).join("");
+  document.querySelectorAll(".chip").forEach(c => c.onclick = () => show(+c.dataset.i, +c.dataset.i > idx ? 1 : -1));
+  let key = new URLSearchParams(location.search).get("m") || DATA.show || "auto";
+  if (key === "auto") key = autoMonth();
+  show(Math.max(0, KEYS.indexOf(key)));
+  // the calendar is already on screen; a missing banner only means no ticket buttons
+  fetch(BANNER_URL, { cache: "no-store" }).then(r => r.ok ? r.text() : "").then(t => { addTickets(t); show(idx); }).catch(() => {});
+}
+document.getElementById("prev").onclick = () => show(idx - 1, -1);
+document.getElementById("next").onclick = () => show(idx + 1, 1);
+addEventListener("keydown", e => {             // RTL: left arrow = next month, right arrow = previous
+  if (e.key === "ArrowLeft") show(idx + 1, 1);
+  if (e.key === "ArrowRight") show(idx - 1, -1);
+});
+load();
+</script>
+</body>
+</html>
