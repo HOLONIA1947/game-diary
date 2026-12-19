@@ -142,6 +142,10 @@ def merge(data, games, kinds):
     games = [x for x in games if x[0] >= first]
     months = {k: [g for g in v if g.get("manual") or g["kind"] not in kinds] for k, v in data["months"].items()}
     for key, g in games:
+        # watch_game.py may already have the final score while this page still lags behind
+        for old in data["months"].get(key, []):
+            if "score" not in g and "score" in old and (old["day"], old["team"], old["kind"]) == (g["day"], g["team"], g["kind"]):
+                g.update({k: old[k] for k in ("score", "recap") if k in old})
         items = months.setdefault(key, [])
         if not any(x.get("manual") and x["day"] == g["day"] for x in items):
             items.append(g)

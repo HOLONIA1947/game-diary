@@ -1,0 +1,35 @@
+name: Watch game end
+on:
+  schedule:
+    - cron: "8,38 9-21 * * *"      # UTC. Most runs find no game and stop at once
+  workflow_dispatch:
+permissions:
+  contents: write
+  pages: write
+concurrency: watch-game             # one watcher at a time; the next run waits and then finds nothing to do
+jobs:
+  watch:
+    runs-on: ubuntu-latest
+    timeout-minutes: 330
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/watch_game.py wait "$RUNNER_TEMP/final.json"
+      - name: Publish the final score
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          [ -f "$RUNNER_TEMP/final.json" ] || exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          for try in 1 2 3; do
+            git fetch -q origin main && git reset -q --hard origin/main      # the hourly sync may have pushed meanwhile
+            python3 tools/watch_game.py apply "$RUNNER_TEMP/final.json"
+            git diff --quiet -- games.json && exit 0
+            git commit -q -m "Final score" -- games.json
+            if git push -q; then
+              gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
+              exit 0
+            fi
+            sleep 5
+          done
+          exit 1
