@@ -155,11 +155,50 @@
   .gm.home .pill, .gm.cup .pill { background: rgba(88,20,104,.13); }
   .gm .tix.tix { background: #f2e600; color: #3a0b4d; } .gm.home .tix.tix, .gm.cup .tix.tix { background: #6b1f87; color: #fff; }
   @container (max-width: 350px) { .gm { padding-right: 11px; } .gm .act { flex-basis: 76px; } .gm .info { padding-left: 8px; } .gm .top { font-size: 10.5px; gap: 5px; } .gm .dt b { font-size: 13px; } .gm .pill { min-width: 60px; } }
+  .hint, .bar { display: none; }
+  /* white rounded block, same finish as the video playlist so each chapter of the page reads as one block */
+  html, body { background: transparent; }
+  .block { box-sizing: border-box; padding: 16px; border-radius: 14px; background: #ffffff; border: 1px solid #e4dfe8; }
+  .block > .cal { border-radius: 10px; }
+  /* phone: the page always fills its frame exactly and only the games scroll. If the page itself could
+     scroll too, a finger at the end of the games would get stuck on it before the site moves */
+  @media (max-width: 640px) {
+    html, body { height: 100%; overflow: hidden; }
+    .block { height: 100%; padding: 10px; }
+    .cal { height: 100%; display: flex; flex-direction: column; }
+    .cal > * { flex: none; }
+    .cal > .listbox { flex: 1 1 0; min-height: 0; margin-top: 16px; }
+  }
+  @container (max-width: 640px) {
+    .list { height: 100%; padding: 0 14px; box-sizing: border-box; overflow-y: auto; align-content: safe center; scrollbar-width: none;
+            --up: 0px; --down: 0px; -webkit-mask: linear-gradient(#0000, #000 var(--up), #000 calc(100% - var(--down)), #0000); mask: linear-gradient(#0000, #000 var(--up), #000 calc(100% - var(--down)), #0000); }
+    .list::-webkit-scrollbar { display: none; }
+    /* own scrollbar: iPhones hide the built-in one. Sits in the margin right of the cards */
+    .listbox { position: relative; }
+    .bar { display: block; position: absolute; top: 0; bottom: 0; right: 0; width: 20px; touch-action: none; cursor: pointer; }
+    .bar::before { content: ""; position: absolute; top: 0; bottom: 0; right: 4px; width: 5px; border-radius: 3px; background: rgba(255,255,255,.14); }
+    .bar i { position: absolute; top: 0; right: 4px; width: 5px; border-radius: 3px; background: #f2e600; }
+    .bar[hidden] { display: none; }
+    .strap { left: 0; right: 0; bottom: -3px; justify-content: center; }
+    .strap .pc { display: none; }
+    .strap .hint { display: flex; align-items: center; gap: 5px; height: 18px; direction: rtl; font-family: 'Heebo', sans-serif; font-size: 13.5px; font-weight: 400; letter-spacing: 0; }
+    .hint svg { width: 9px; height: 15px; animation: bob .7s ease-in-out 1s 2; }
+    @keyframes bob { 30% { transform: translateY(-3px); } 70% { transform: translateY(3px); } }
+    .list.up { --up: 34px; } .list.down { --down: 34px; }
+  }
+  /* inside Wix the frame is only 280px wide */
+  @container (max-width: 305px) {
+    .gm { padding-right: 9px; } .gm .act { flex-basis: 61px; } .gm .info { padding-left: 5px; } .gm .pill { min-width: 53px; padding-left: 4px; padding-right: 4px; font-size: 11px; }
+    .gm .tm { font-size: 13.5px; gap: 6px; } .gm .tm img, .gm .tm i { width: 19px; height: 19px; } .gm .lgw { display: none; }
+    .gm .top { gap: 4px; font-size: 10px; letter-spacing: -.1px; }
+    .list { padding: 0 13px 0 8px; } .bar::before, .bar i { right: 3px; }
+    .nav { padding: 10px 8px; gap: 4px; } .step { gap: 4px; font-size: 12px; } .step .ball { width: 32px; height: 32px; } .nowhe { font-size: 15px; }
+  }
 </style>
 </head>
 <body>
 
-<div class="cal" id="cal">
+<div class="block"><div class="cal" id="cal">
   <nav class="nav" aria-label="ניווט בין חודשים">
     <button class="step prev" id="prev" type="button" aria-label="לחודש הקודם">
       <span><i class="pre">לחודש </i>הקודם</span>
@@ -177,10 +216,10 @@
     </button>
   </nav>
   <div class="head" id="head"><div class="title"><h1 class="month" id="month"></h1></div>
-    <div class="strap"><span class="pc"><b>PURPLE</b> CALENDAR</span><span class="tags"><span>GAMES</span><span>DATES</span><span>COUNTRIES</span></span></div></div>
+    <div class="strap"><span class="pc"><b>PURPLE</b> CALENDAR</span><span class="tags"><span>GAMES</span><span>DATES</span><span>COUNTRIES</span></span><span class="hint" id="hint"></span></div></div>
   <div class="days" id="days"></div>
   <div class="grid" id="grid"></div>
-  <div class="list" id="list"></div>
+  <div class="listbox"><div class="list" id="list"></div><div class="bar" id="bar" hidden><i></i></div></div>
   <div class="foot">
     <div class="brand"><b>HOLONIA</b><span>SEASON 26-27</span></div>
     <div class="legend" id="legend">
@@ -190,7 +229,7 @@
       <div class="lg-cup"><i style="background:#ffffff"></i>משחק גביע</div>
     </div>
   </div>
-</div>
+</div></div>
 
 <script>
 /* Header image and games live next to this file (GitHub Pages). */
@@ -271,13 +310,38 @@ function render(m) {
     const act = g.score ? (g.recap ? `<a class="pill" href="${esc(g.recap)}" target="_blank" rel="noopener">+ לסיכום</a>` : "")
       : (g.time && !g.tentative ? `<span class="pill">${g.time}</span>` : "") +
         (g.tickets ? `<a class="pill tix" href="${esc(g.tickets)}" target="_blank" rel="noopener">לכרטיסים</a>` : note(g) ? `<span class="pill">${g.kind === "bcl" ? esc(note(g)) : "בקרוב"}</span>` : "");
-    const league = g.kind === "bcl" ? "ליגת האלופות" : g.kind === "cup" ? "גביע" : "ליגת ווינר";
+    const league = g.kind === "bcl" ? '<span class="lgw">ליגת </span>האלופות' : g.kind === "cup" ? "גביע" : '<span class="lgw">ליגת </span>ווינר';
     return `<div class="gm ${g.kind}"><div class="info"><div class="top"><span class="dt"><b>${g.day}.${m.month}</b> יום ${dow}${!g.score && (g.tentative || !g.time) ? " (לא סופי)" : ""}</span><span class="lg">${league}${g.kind === "bcl" && note(g) ? "" : " · " + esc(where(g).replace(/[()]/g, ""))}</span></div>` +
            team(host(g), h, h > v) + team(guest(g), v, v > h) + `</div><div class="act">${act}</div></div>`;
   }).join("") : `<div class="empty">אין משחקים החודש</div>`;
 
   fitLabels();
+  // a month opens from its first game
+  const list = document.getElementById("list"), key = `${m.year}-${m.month}`;
+  if (shown !== key) { list.scrollTop = 0; shown = key; }
+  hint();
+  edges();
 }
+let shown;                                     // month on screen: a redraw of the same month keeps the scroll position
+function hint() {
+  const list = document.getElementById("list"), many = list.scrollHeight > list.clientHeight + 4, num = list.querySelectorAll(".gm").length;
+  document.getElementById("hint").innerHTML = !num ? "" : `<span>${num === 1 ? "משחק אחד" : num + " משחקים"} החודש${many ? " · גללו" : ""}</span>` +
+    (many ? `<svg viewBox="0 0 9 15" fill="none" stroke="#f2e600" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 1v13M1.2 4.2 4.5 1l3.3 3.2M1.2 10.8 4.5 14l3.3-3.2"/></svg>` : "");
+}
+function edges() {                             // fade an edge only when there is more to see past it
+  const l = document.getElementById("list");
+  l.classList.toggle("up", l.scrollTop > 4);
+  l.classList.toggle("down", l.scrollTop + l.clientHeight < l.scrollHeight - 4);
+  const bar = document.getElementById("bar"), room = l.scrollHeight - l.clientHeight, h = l.clientHeight ** 2 / l.scrollHeight;
+  bar.hidden = room <= 4;
+  bar.firstChild.style.cssText = `height:${h}px;transform:translateY(${room > 4 ? l.scrollTop / room * (l.clientHeight - h) : 0}px)`;
+}
+for (const type of ["pointerdown", "pointermove"]) document.getElementById("bar").addEventListener(type, e => {   // drag the bar
+  if (type === "pointerdown") e.currentTarget.setPointerCapture(e.pointerId); else if (!e.buttons) return;
+  const l = document.getElementById("list"), h = l.clientHeight ** 2 / l.scrollHeight;
+  l.scrollTop = (e.clientY - l.getBoundingClientRect().top - h / 2) / (l.clientHeight - h) * (l.scrollHeight - l.clientHeight);
+});
+document.getElementById("list").addEventListener("scroll", edges, { passive: true });
 
 // shrink long team names so they stay on one line inside their tile
 function fitLabels() {
@@ -287,7 +351,7 @@ function fitLabels() {
     while (el.scrollWidth > el.clientWidth && size > 6) el.style.fontSize = (size -= 0.5) + "px";
   });
 }
-addEventListener("resize", fitLabels);
+addEventListener("resize", () => { fitLabels(); hint(); edges(); });
 document.fonts && document.fonts.ready.then(fitLabels);
 
 // later: a Velo page script can send {year, month, games} with postMessage to update the calendar from the CMS
