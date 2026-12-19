@@ -1,0 +1,27 @@
+name: Sync league games
+on:
+  schedule:
+    - cron: "17 4,10,16,20 * * *"   # UTC: 4 times a day
+  workflow_dispatch:                # "Run workflow" button
+permissions:
+  contents: write
+  pages: write
+concurrency: sync-league
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - run: python3 tools/sync_league.py
+      - name: Commit and publish if something changed
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          git diff --quiet -- games.json && exit 0
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git commit -m "Update games from basket.co.il" -- games.json
+          git push
+          # pushes made by a workflow do not start a Pages build on their own
+          gh api -X POST "repos/${GITHUB_REPOSITORY}/pages/builds"
