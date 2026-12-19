@@ -156,11 +156,23 @@
   .gm.home .pill, .gm.cup .pill { background: rgba(88,20,104,.13); }
   .gm .tix.tix { background: #f2e600; color: #3a0b4d; } .gm.home .tix.tix, .gm.cup .tix.tix { background: #6b1f87; color: #fff; }
   @container (max-width: 350px) { .gm { padding-right: 11px; } .gm .act { flex-basis: 76px; } .gm .info { padding-left: 8px; } .gm .top { font-size: 10.5px; gap: 5px; } .gm .dt b { font-size: 13px; } .gm .pill { min-width: 60px; } }
+  .hint, .bar { display: none; }
   /* phone: the games scroll inside a fixed area, three and a half cards high */
   @container (max-width: 640px) {
     .list { height: 330px; margin-top: 16px; padding: 0 14px; box-sizing: border-box; overflow-y: auto; align-content: safe center; scrollbar-width: none;
             --up: 0px; --down: 0px; -webkit-mask: linear-gradient(#0000, #000 var(--up), #000 calc(100% - var(--down)), #0000); mask: linear-gradient(#0000, #000 var(--up), #000 calc(100% - var(--down)), #0000); }
     .list::-webkit-scrollbar { display: none; }
+    /* own scrollbar: iPhones hide the built-in one. Sits in the margin right of the cards */
+    .listbox { position: relative; }
+    .bar { display: block; position: absolute; top: 0; bottom: 0; right: 0; width: 20px; touch-action: none; cursor: pointer; }
+    .bar::before { content: ""; position: absolute; top: 0; bottom: 0; right: 4px; width: 5px; border-radius: 3px; background: rgba(255,255,255,.14); }
+    .bar i { position: absolute; top: 0; right: 4px; width: 5px; border-radius: 3px; background: #f2e600; }
+    .bar[hidden] { display: none; }
+    .strap { left: 0; right: 0; bottom: -8px; flex-direction: column; align-items: center; gap: 5px; }
+    .strap .pc { flex: none; padding-left: .3em; }        /* balance the trailing letter-spacing */
+    .strap .hint { display: flex; align-items: center; gap: 5px; height: 18px; direction: rtl; font-family: 'Heebo', sans-serif; font-size: 13.5px; font-weight: 400; letter-spacing: 0; }
+    .hint svg { width: 9px; height: 15px; animation: bob .7s ease-in-out 1s 2; }
+    @keyframes bob { 30% { transform: translateY(-3px); } 70% { transform: translateY(3px); } }
     .list.up { --up: 34px; } .list.down { --down: 34px; }
   }
 </style>
@@ -185,10 +197,10 @@
     </button>
   </nav>
   <div class="head" id="head"><div class="title"><h1 class="month" id="month"></h1></div>
-    <div class="strap"><span class="pc"><b>PURPLE</b> CALENDAR</span><span class="tags"><span>GAMES</span><span>DATES</span><span>COUNTRIES</span></span></div></div>
+    <div class="strap"><span class="pc"><b>PURPLE</b> CALENDAR</span><span class="tags"><span>GAMES</span><span>DATES</span><span>COUNTRIES</span></span><span class="hint" id="hint"></span></div></div>
   <div class="days" id="days"></div>
   <div class="grid" id="grid"></div>
-  <div class="list" id="list"></div>
+  <div class="listbox"><div class="list" id="list"></div><div class="bar" id="bar" hidden><i></i></div></div>
   <div class="foot">
     <div class="brand"><b>HOLONIA</b><span>SEASON 26-27</span></div>
     <div class="legend" id="legend">
@@ -293,6 +305,9 @@ function render(m) {
     if (i > 0) list.scrollTop = card.getBoundingClientRect().top - list.getBoundingClientRect().top - 42;
     shown = key;
   }
+  const many = list.scrollHeight > list.clientHeight + 4, num = games.length;
+  document.getElementById("hint").innerHTML = !num ? "" : `<span>${num === 1 ? "משחק אחד" : num + " משחקים"} החודש${many ? " · גללו" : ""}</span>` +
+    (many ? `<svg viewBox="0 0 9 15" fill="none" stroke="#f2e600" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4.5 1v13M1.2 4.2 4.5 1l3.3 3.2M1.2 10.8 4.5 14l3.3-3.2"/></svg>` : "");
   edges();
 }
 let shown;                                     // month on screen: a redraw of the same month keeps the scroll position
@@ -300,7 +315,15 @@ function edges() {                             // fade an edge only when there i
   const l = document.getElementById("list");
   l.classList.toggle("up", l.scrollTop > 4);
   l.classList.toggle("down", l.scrollTop + l.clientHeight < l.scrollHeight - 4);
+  const bar = document.getElementById("bar"), room = l.scrollHeight - l.clientHeight, h = l.clientHeight ** 2 / l.scrollHeight;
+  bar.hidden = room <= 4;
+  bar.firstChild.style.cssText = `height:${h}px;transform:translateY(${room > 4 ? l.scrollTop / room * (l.clientHeight - h) : 0}px)`;
 }
+for (const type of ["pointerdown", "pointermove"]) document.getElementById("bar").addEventListener(type, e => {   // drag the bar
+  if (type === "pointerdown") e.currentTarget.setPointerCapture(e.pointerId); else if (!e.buttons) return;
+  const l = document.getElementById("list"), h = l.clientHeight ** 2 / l.scrollHeight;
+  l.scrollTop = (e.clientY - l.getBoundingClientRect().top - h / 2) / (l.clientHeight - h) * (l.scrollHeight - l.clientHeight);
+});
 document.getElementById("list").addEventListener("scroll", edges, { passive: true });
 
 // shrink long team names so they stay on one line inside their tile
@@ -311,7 +334,7 @@ function fitLabels() {
     while (el.scrollWidth > el.clientWidth && size > 6) el.style.fontSize = (size -= 0.5) + "px";
   });
 }
-addEventListener("resize", fitLabels);
+addEventListener("resize", () => { fitLabels(); edges(); });
 document.fonts && document.fonts.ready.then(fitLabels);
 
 // later: a Velo page script can send {year, month, games} with postMessage to update the calendar from the CMS
