@@ -253,6 +253,8 @@ const esc = s => String(s).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;",
 const HOLON = ["הפועל חולון", "ff046b_8aba45ac94c44f57a8331ffd21c86d43~mv2.png"];
 const TICKET = `<svg class="tick" viewBox="0 0 24 16" aria-hidden="true"><path fill="currentColor" d="M2 0h20a2 2 0 0 1 2 2v3.2a2.8 2.8 0 0 0 0 5.6V14a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-3.2a2.8 2.8 0 0 0 0-5.6V2a2 2 0 0 1 2-2zm13.2 2.6v2h1.6v-2zm0 4.4v2h1.6V7zm0 4.4v2h1.6v-2z"/></svg>`;
 const link = g => g.score ? g.recap : g.tickets;      // finished: match report, upcoming: tickets
+// no link: Champions League shows the host country, other upcoming games "coming soon"
+const note = g => g.score ? "" : g.kind === "bcl" ? (g.country ? "ב" + g.country : "") : g.soon ? "לרכישה בקרוב" : "";
 const atHome = g => g.kind === "home" || !!g.home;
 const rival = g => TEAMS[g.team] || [g.team, ""];
 const host = g => atHome(g) ? HOLON : rival(g), guest = g => atHome(g) ? rival(g) : HOLON;
@@ -277,7 +279,7 @@ function render(m) {
     const g = d && byDay[d];
     if (!g) return `<div class="cell">${d ? `<span class="num">${d}</span>` : ""}</div>`;
     return `<div class="cell game ${g.kind}"><span class="num">${d}</span><span class="where">${esc(where(g))}</span>` +
-           `<div class="duo">${side(host(g))}${side(guest(g))}</div>${status(g)}${g.tickets ? TICKET : ""}${link(g) ? `<a class="veil" href="${esc(link(g))}" target="_blank" rel="noopener"><span class="buy">${g.score ? "לסיכום המשחק" : "לרכישת כרטיסים"}</span></a>` : g.soon ? `<div class="veil soon"><span class="buy">לרכישה בקרוב</span></div>` : ""}</div>`;
+           `<div class="duo">${side(host(g))}${side(guest(g))}</div>${status(g)}${g.tickets ? TICKET : ""}${link(g) ? `<a class="veil" href="${esc(link(g))}" target="_blank" rel="noopener"><span class="buy">${g.score ? "לסיכום המשחק" : "לרכישת כרטיסים"}</span></a>` : note(g) ? `<div class="veil soon"><span class="buy">${esc(note(g))}</span></div>` : ""}</div>`;
   }).join("");
 
   const games = [...m.games].sort((a, b) => a.day - b.day);
