@@ -22,7 +22,7 @@
       { "day": 9, "team": "spartak-subotica", "kind": "bcl", "home": true, "country": "בולגריה", "time": "19:30", "score": [69, 75], "recap": "https://www.championsleague.basketball/en/games/136292-HOLO-SPAR" },
       { "day": 14, "team": "kiryat-ata", "kind": "away", "time": "20:15", "score": [87, 94], "recap": "https://basket.co.il/game-zone.asp?GameId=26706" },
       { "day": 18, "team": "maccabi-ashdod", "kind": "home", "time": "13:00", "score": [56, 58], "recap": "https://basket.co.il/game-zone.asp?GameId=26709" },
-      { "day": 23, "team": "cholet", "kind": "bcl", "country": "צרפת", "time": "21:00" },
+      { "day": 23, "team": "cholet", "kind": "bcl", "country": "צרפת", "time": "21:00", "score": [68, 73], "recap": "https://www.championsleague.basketball/en/games/136293-CHO-HOLO" },
       { "day": 28, "team": "bnei-herzliya", "kind": "away", "time": "19:55" }
     ],
     "2027-01": [
