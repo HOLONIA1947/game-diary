@@ -27,8 +27,11 @@
     ],
     "2027-01": [
       { "day": 1, "team": "ness-ziona", "kind": "away", "time": "13:00" },
+      { "day": 6, "team": "juventus-utena", "kind": "bcl", "home": true, "country": "בולגריה", "time": "21:00" },
       { "day": 9, "team": "hapoel-tel-aviv", "kind": "home", "time": "19:15" },
+      { "day": 13, "team": "juventus-utena", "kind": "bcl", "country": "ליטא", "time": "20:00" },
       { "day": 17, "team": "hapoel-beer-sheva", "kind": "home", "tentative": true },
+      { "day": 19, "team": "juventus-utena", "kind": "bcl", "home": true, "country": "בולגריה", "time": "19:30" },
       { "day": 24, "team": "maccabi-ramat-gan", "kind": "home", "tentative": true }
     ],
     "2027-02": [
