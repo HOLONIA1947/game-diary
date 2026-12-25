@@ -184,6 +184,8 @@
     .strap .hint { display: flex; align-items: center; gap: 5px; height: 18px; direction: rtl; font-family: 'Heebo', sans-serif; font-size: 13.5px; font-weight: 400; letter-spacing: 0; }
     .hint svg { width: 9px; height: 15px; animation: bob .7s ease-in-out 1s 2; }
     @keyframes bob { 30% { transform: translateY(-3px); } 70% { transform: translateY(3px); } }
+    .after { display: flex; align-items: center; justify-content: center; }
+    .after button { font: 500 12.5px 'Heebo', sans-serif; color: #f2e600; background: none; border: 1px solid rgba(242,230,0,.45); border-radius: 6px; padding: 7px 14px 8px; cursor: pointer; }
     .list.up { --up: 34px; } .list.down { --down: 34px; }
   }
   /* inside Wix the frame is only 280px wide */
@@ -321,13 +323,39 @@ function render(m) {
   }).join("") : `<div class="empty">אין משחקים החודש</div>`;
 
   fitLabels();
-  // a month opens from its first game
-  const list = document.getElementById("list"), key = `${m.year}-${m.month}`;
-  if (shown !== key) { list.scrollTop = 0; shown = key; }
+  const key = `${m.year}-${m.month}`, now = new Date();
+  if (shown !== key) { shown = key; moved = false; }
+  nextUp = games.findIndex(g => !g.score && !started(key, g, now, 150));
+  place();
+}
+let shown, nextUp = -1, moved = false, pos = 0;   // month on screen, its next game, whether the visitor scrolled, and to where
+// open on the next game, under a peek of the one before it (a past month: from its first game).
+// Once the visitor scrolls, a redraw keeps their place
+function place() {
+  const l = document.getElementById("list"), keep = pos, cards = l.querySelectorAll(".gm");
+  l.querySelector(".after")?.remove();
+  const card = nextUp > 0 && cards[nextUp], y = e => e.getBoundingClientRect().top - l.getBoundingClientRect().top + l.scrollTop;
+  let goal = 0;
+  if (card && l.scrollHeight > l.clientHeight + 4) {
+    goal = y(card) - 34;
+    // near the end of the month: room below, so that the next game can still sit near the top
+    const gap = goal + l.clientHeight - l.scrollHeight;
+    if (gap > 0) {
+      const after = document.createElement("div"), key = KEYS[idx + 1];
+      after.className = "after";
+      after.style.height = Math.max(0, gap - parseFloat(getComputedStyle(l).rowGap || 0)) + "px";
+      if (gap > 60 && key) {
+        after.innerHTML = `<button type="button">למשחקי ${HE_MONTHS[key.slice(5) - 1]} ‹</button>`;
+        after.firstChild.onclick = () => show(idx + 1, 1);
+      }
+      l.append(after);
+    }
+  }
+  l.scrollTop = moved ? keep : goal;
   hint();
   edges();
 }
-let shown;                                     // month on screen: a redraw of the same month keeps the scroll position
+for (const type of ["touchmove", "wheel", "pointerdown"]) document.querySelector(".listbox").addEventListener(type, () => moved = true, { passive: true });
 function hint() {
   const list = document.getElementById("list"), many = list.scrollHeight > list.clientHeight + 4, num = list.querySelectorAll(".gm").length;
   document.getElementById("hint").innerHTML = !num ? "" : `<span>${num === 1 ? "משחק אחד" : num + " משחקים"} החודש${many ? " · גללו" : ""}</span>` +
@@ -335,6 +363,7 @@ function hint() {
 }
 function edges() {                             // fade an edge only when there is more to see past it
   const l = document.getElementById("list");
+  pos = l.scrollTop;
   l.classList.toggle("up", l.scrollTop > 4);
   l.classList.toggle("down", l.scrollTop + l.clientHeight < l.scrollHeight - 4);
   const bar = document.getElementById("bar"), room = l.scrollHeight - l.clientHeight, h = l.clientHeight ** 2 / l.scrollHeight;
@@ -356,7 +385,7 @@ function fitLabels() {
     while (el.scrollWidth > el.clientWidth && size > 6) el.style.fontSize = (size -= 0.5) + "px";
   });
 }
-addEventListener("resize", () => { fitLabels(); hint(); edges(); });
+addEventListener("resize", () => { fitLabels(); place(); });
 document.fonts && document.fonts.ready.then(fitLabels);
 
 // later: a Velo page script can send {year, month, games} with postMessage to update the calendar from the CMS
