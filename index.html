@@ -105,6 +105,9 @@
   .cell .res { position: absolute; left: 0; right: 0; bottom: .6cqw; text-align: center; font-size: 2.1cqw; line-height: 1; }
   .hour { direction: rtl; } .hour i { font-style: normal; font-weight: 400; }
   .cell .hour { font-size: 1.7cqw; bottom: .75cqw; }
+  .cell .need { display: flex; justify-content: center; align-items: center; gap: .5cqw; bottom: .5cqw; }
+  .cell .need b { font-weight: 500; font-size: 1.5cqw; }
+  .cell .need .tbd { position: static; transform: none; font-size: 1.1cqw; }
   .cell .tbd { left: 50%; top: auto; bottom: .6cqw; transform: translateX(-50%); font-size: 1.15cqw; }
   /* tickets: grey see-through layer with a button, on hover / keyboard focus */
   .buy { text-decoration: none; white-space: nowrap; font-weight: 500; color: #3a0b4d; background: #f2e600; border-radius: 999px; }
@@ -286,7 +289,8 @@ const side = t => `<div class="side">${t[1] ? `<img src="${W + t[1]}" alt="">` :
 const where = g => g.kind !== "bcl" ? TAG[g.kind] : g.country ? `(ב${g.country})` : g.home ? "(בית)" : "(חוץ)";
 // "score" is [host, guest]; the host stands on the right, so the guest's points are written first
 const status = g => g.score ? `<span class="res">${g.score[1]} - ${g.score[0]}</span>`
-  : g.tentative ? `<span class="tbd">*לא סופי</span>` : g.time ? `<span class="res hour"><i>שעה </i>${g.time}</span>` : "";
+  : g.tentative ? `<span class="tbd">*לא סופי</span>`
+  : g.ifNeeded ? `<span class="res hour need">${g.time ? `<b>${g.time}</b>` : ""}<span class="tbd">*במידת הצורך</span></span>` : g.time ? `<span class="res hour"><i>שעה </i>${g.time}</span>` : "";
 
 function render(m) {
   document.getElementById("head").style.backgroundImage = `url("${HEADER_URL}")`;
@@ -318,7 +322,7 @@ function render(m) {
       : (g.time && !g.tentative ? `<span class="pill">${g.time}</span>` : "") +
         (g.tickets ? `<a class="pill tix" href="${esc(g.tickets)}" target="_blank" rel="noopener">לכרטיסים</a>` : note(g) ? `<span class="pill">${g.kind === "bcl" ? esc(note(g)) : "בקרוב"}</span>` : "");
     const league = g.kind === "bcl" ? '<span class="lgw">ליגת </span>האלופות' : g.kind === "cup" ? "גביע" : '<span class="lgw">ליגת </span>ווינר';
-    return `<div class="gm ${g.kind}"><div class="info"><div class="top"><span class="dt"><b>${g.day}.${m.month}</b> יום ${dow}${!g.score && g.tentative ? " (לא סופי)" : ""}</span><span class="lg">${league}${g.kind === "bcl" && note(g) ? "" : " · " + esc(where(g).replace(/[()]/g, ""))}</span></div>` +
+    return `<div class="gm ${g.kind}"><div class="info"><div class="top"><span class="dt"><b>${g.day}.${m.month}</b> ${g.ifNeeded && !g.score ? "" : "יום "}${dow}${!g.score && g.tentative ? " (לא סופי)" : !g.score && g.ifNeeded ? " (במידת הצורך)" : ""}</span><span class="lg">${league}${g.kind === "bcl" && note(g) ? "" : " · " + esc(where(g).replace(/[()]/g, ""))}</span></div>` +
            team(host(g), h, h > v) + team(guest(g), v, v > h) + `</div><div class="act">${act}</div></div>`;
   }).join("") : `<div class="empty">אין משחקים החודש</div>`;
 
