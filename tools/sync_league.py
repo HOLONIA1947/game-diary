@@ -7,8 +7,12 @@ Each source replaces its own games (date, hour, "not final", result). Games with
 are never touched, and win over a league game on the same date. If one source cannot be read its
 games stay as they are, the other one is still updated, and the run ends as failed.
 
+A game with "instead": "YYYY-MM-DD" was moved by the club before the league site showed it. It replaces
+the league's game (same team and kind) while the site still has that old date, or the new one, as
+"not final". As soon as the site shows anything else, the site wins again.
+
 Game fields: day, team, kind, home (cup/bcl when Holon hosts), country (bcl),
-time "HH:MM" or tentative, score [host, guest].
+time "HH:MM" or tentative, score [host, guest], ifNeeded (third game of a best of 3, until it is 1-1).
 
     python tools/sync_league.py [--winner saved.html] [--bcl saved.html]
 """
@@ -128,18 +132,32 @@ def bcl_games(page):
         if series[1] in ("Play-ins", "QF") and "score" in item:
             k = series + (g["teamAScore"] > g["teamBScore"],) if home else series + (g["teamBScore"] > g["teamAScore"],)
             wins[k] = wins.get(k, 0) + 1
+        if (g.get("round") or {}).get("gameSystemCode") == "BOF3" and g.get("gameNumber") == "C" and "score" not in item:
+            item["ifNeeded"] = True
         out.append((start.strftime("%Y-%m"), item, series))
     if len(out) < 6:                           # the group stage alone is 6 games
         raise SourceError(f"Champions League: only {len(out)} Holon games on the page")
     # best of 3: a third game that is no longer needed is dropped
     over = {k[:2] for k, n in wins.items() if n >= 2}
+    for _, item, series in out:
+        if wins.get(series + (True,)) and wins.get(series + (False,)):
+            item.pop("ifNeeded", None)         # 1-1: the third game will be played
     return [(m, item) for m, item, series in out if "score" in item or series not in over]
 
 
 def merge(data, games, kinds):
     """replace all non-manual games of these kinds"""
     first = min(data["months"])
-    games = [x for x in games if x[0] >= first]
+    moved = [(k, g) for k, v in data["months"].items() for g in v if g.get("instead")]
+
+    def ours(key, g):
+        for k, m in moved:
+            if g.get("tentative") and (m["team"], m["kind"]) == (g["team"], g["kind"]) and \
+                    f"{key}-{g['day']:02d}" in (m["instead"], f"{k}-{m['day']:02d}"):
+                return k, m
+        return key, g
+
+    games = [ours(*x) for x in games if x[0] >= first]
     months = {k: [g for g in v if g.get("manual") or g["kind"] not in kinds] for k, v in data["months"].items()}
     for key, g in games:
         # watch_game.py may already have the final score while this page still lags behind

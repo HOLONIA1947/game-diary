@@ -318,7 +318,7 @@ function render(m) {
       : (g.time && !g.tentative ? `<span class="pill">${g.time}</span>` : "") +
         (g.tickets ? `<a class="pill tix" href="${esc(g.tickets)}" target="_blank" rel="noopener">לכרטיסים</a>` : note(g) ? `<span class="pill">${g.kind === "bcl" ? esc(note(g)) : "בקרוב"}</span>` : "");
     const league = g.kind === "bcl" ? '<span class="lgw">ליגת </span>האלופות' : g.kind === "cup" ? "גביע" : '<span class="lgw">ליגת </span>ווינר';
-    return `<div class="gm ${g.kind}"><div class="info"><div class="top"><span class="dt"><b>${g.day}.${m.month}</b> יום ${dow}${!g.score && (g.tentative || !g.time) ? " (לא סופי)" : ""}</span><span class="lg">${league}${g.kind === "bcl" && note(g) ? "" : " · " + esc(where(g).replace(/[()]/g, ""))}</span></div>` +
+    return `<div class="gm ${g.kind}"><div class="info"><div class="top"><span class="dt"><b>${g.day}.${m.month}</b> יום ${dow}${!g.score && g.tentative ? " (לא סופי)" : ""}</span><span class="lg">${league}${g.kind === "bcl" && note(g) ? "" : " · " + esc(where(g).replace(/[()]/g, ""))}</span></div>` +
            team(host(g), h, h > v) + team(guest(g), v, v > h) + `</div><div class="act">${act}</div></div>`;
   }).join("") : `<div class="empty">אין משחקים החודש</div>`;
 
