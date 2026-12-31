@@ -30,7 +30,7 @@
       { "day": 6, "team": "juventus-utena", "kind": "bcl", "home": true, "country": "בולגריה", "time": "21:00" },
       { "day": 9, "team": "hapoel-tel-aviv", "kind": "home", "time": "19:15" },
       { "day": 13, "team": "juventus-utena", "kind": "bcl", "country": "ליטא", "time": "20:00" },
-      { "day": 16, "team": "hapoel-beer-sheva", "kind": "home", "instead": "2027-01-17" },
+      { "day": 16, "team": "hapoel-beer-sheva", "kind": "home", "time": "19:15" },
       { "day": 19, "team": "juventus-utena", "kind": "bcl", "home": true, "country": "בולגריה", "time": "19:30", "ifNeeded": true },
       { "day": 22, "team": "maccabi-ramat-gan", "kind": "home", "tentative": true, "instead": "2027-01-24" }
     ],
