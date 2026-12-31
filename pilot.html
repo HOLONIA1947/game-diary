@@ -282,7 +282,7 @@ const HOLON = ["הפועל חולון", "ff046b_8aba45ac94c44f57a8331ffd21c86d43
 const TICKET = `<svg class="tick" viewBox="0 0 24 16" aria-hidden="true"><path fill="currentColor" d="M2 0h20a2 2 0 0 1 2 2v3.2a2.8 2.8 0 0 0 0 5.6V14a2 2 0 0 1-2 2H2a2 2 0 0 1-2-2v-3.2a2.8 2.8 0 0 0 0-5.6V2a2 2 0 0 1 2-2zm13.2 2.6v2h1.6v-2zm0 4.4v2h1.6V7zm0 4.4v2h1.6v-2z"/></svg>`;
 const link = g => g.score ? g.recap : g.tickets;      // finished: match report, upcoming: tickets
 // no link: Champions League shows the host country, other upcoming games "coming soon"
-const note = g => g.score ? "" : g.kind === "bcl" ? (g.country ? "ב" + g.country : "") : g.soon ? "לרכישה בקרוב" : "";
+const note = g => g.score ? "" : g.soldOut ? "אזלו הכרטיסים" : g.kind === "bcl" ? (g.country ? "ב" + g.country : "") : g.soon ? "לרכישה בקרוב" : "";
 const atHome = g => g.kind === "home" || !!g.home;
 const rival = g => TEAMS[g.team] || [g.team, ""];
 const host = g => atHome(g) ? HOLON : rival(g), guest = g => atHome(g) ? rival(g) : HOLON;
@@ -321,7 +321,7 @@ function render(m) {
     };
     const act = g.score ? (g.recap ? `<a class="pill" href="${esc(g.recap)}" target="_blank" rel="noopener">+ לסיכום</a>` : "")
       : (g.time && !g.tentative ? `<span class="pill">${g.time}</span>` : "") +
-        (g.tickets ? `<a class="pill tix" href="${esc(g.tickets)}" target="_blank" rel="noopener">לכרטיסים</a>` : note(g) ? `<span class="pill">${g.kind === "bcl" ? esc(note(g)) : "בקרוב"}</span>` : "");
+        (g.tickets ? `<a class="pill tix" href="${esc(g.tickets)}" target="_blank" rel="noopener">לכרטיסים</a>` : note(g) ? `<span class="pill">${g.soldOut ? "אזלו<br>הכרטיסים" : g.kind === "bcl" ? esc(note(g)) : "בקרוב"}</span>` : "");
     const league = g.kind === "bcl" ? '<span class="lgw">ליגת </span>האלופות' : g.kind === "cup" ? "גביע" : '<span class="lgw">ליגת </span>ווינר';
     return `<div class="gm ${g.kind}"><div class="info"><div class="top"><span class="dt"><b>${g.day}.${m.month}</b> ${g.ifNeeded && !g.score ? "" : "יום "}${dow}${!g.score && g.tentative ? " (לא סופי)" : !g.score && g.ifNeeded ? " (במידת הצורך)" : ""}</span><span class="lg">${league}${g.kind === "bcl" && note(g) ? "" : " · " + esc(where(g).replace(/[()]/g, ""))}</span></div>` +
            team(host(g), h, h > v) + team(guest(g), v, v > h) + `</div><div class="act">${act}</div></div>`;
@@ -449,12 +449,12 @@ function addTickets(html, now = new Date()) {
   const list = (html.match(/const GAMES\s*=\s*\[([\s\S]*?)\n\];/) || [])[1] || "";
   for (const item of list.replace(/^\s*\/\/.*$/gm, "").split(/\{\s*(?=date\s*:)/)) {
     const get = k => (item.match(new RegExp(k + '\\s*:\\s*"([^"]*)"')) || [])[1];
-    const url = get("ticketsUrl"), date = get("date"), team = get("opponent"), home = /home\s*:\s*true/.test(item);
-    if (!date || !team || !/^https:\/\//.test(url || "")) continue;
+    const url = get("ticketsUrl"), date = get("date"), team = get("opponent"), home = /home\s*:\s*true/.test(item), soldOut = /soldOut\s*:\s*true/.test(item);
+    if (!date || !team || !(soldOut || /^https:\/\//.test(url || ""))) continue;
     for (const k of KEYS) for (const g of DATA.months[k]) {
       const days = Math.abs(Date.parse(`${k}-${String(g.day).padStart(2, "0")}`) - Date.parse(date.slice(0, 10))) / 864e5;
       if (days <= 10 && atHome(g) === home && letters(BANNER_NAMES[g.team] || g.team) === letters(team) &&
-          !g.score && !started(k, g, now)) g.tickets = url;
+          !g.score && !started(k, g, now)) soldOut ? g.soldOut = true : g.tickets = url;
     }
   }
   // upcoming league/cup games without a link yet. Not Champions League: no ticket sales there
