@@ -26,7 +26,7 @@
       { "day": 28, "team": "bnei-herzliya", "kind": "away", "time": "19:55", "score": [68, 78], "recap": "https://basket.co.il/game-zone.asp?GameId=26720" }
     ],
     "2027-01": [
-      { "day": 1, "team": "ness-ziona", "kind": "away", "time": "13:00" },
+      { "day": 1, "team": "ness-ziona", "kind": "away", "time": "13:00", "score": [83, 80], "recap": "https://basket.co.il/game-zone.asp?GameId=26724" },
       { "day": 6, "team": "juventus-utena", "kind": "bcl", "home": true, "country": "בולגריה", "time": "21:00" },
       { "day": 9, "team": "hapoel-tel-aviv", "kind": "home", "time": "19:15" },
       { "day": 13, "team": "juventus-utena", "kind": "bcl", "country": "ליטא", "time": "20:00" },
